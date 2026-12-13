@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,17 +15,17 @@
 
         :root {
             --bg-color: #080306; 
-            --card-bg: rgba(16, 10, 13, 0.85); 
             --text-color: #f0f3f8;
-            --border-alpha: rgba(255, 255, 255, 0.07);
+            --border-alpha: rgba(255, 255, 255, 0.08);
             
-            --color-M7: #dc2626;
-            --color-augM7: #d97706;
+            /* index.htmlと統一した鮮やかなネオンコードカラー */
+            --color-M7: #ef4444;
+            --color-augM7: #f59e0b;
             --color-7: #eab308;
-            --color-m7b5: #16a34a;
-            --color-m7: #2563eb;
-            --color-mM7: #7c3aed;
-            --color-dim7: #ca228e; 
+            --color-m7b5: #22c55e;
+            --color-m7: #3b82f6;
+            --color-mM7: #8b5cf6;
+            --color-dim7: #ec4899; 
         }
 
         body {
@@ -45,9 +44,9 @@
             overflow-x: hidden;
 
             background-image: 
-                radial-gradient(circle at var(--x1) var(--y1), #240510 0%, transparent 65%),
-                radial-gradient(circle at var(--x2) var(--y2), #12040e 0%, transparent 60%),
-                radial-gradient(circle at var(--x3) var(--y3), #17050f 0%, transparent 55%);
+                radial-gradient(circle at var(--x1) var(--y1), #2b0714 0%, transparent 65%),
+                radial-gradient(circle at var(--x2) var(--y2), #150512 0%, transparent 60%),
+                radial-gradient(circle at var(--x3) var(--y3), #1f0615 0%, transparent 55%);
             
             animation: seamlessAurora 20s ease-in-out infinite alternate;
         }
@@ -80,6 +79,7 @@
             margin: 0 0 8px 0; 
             color: #ffffff;
             text-align: center;
+            opacity: 0.95;
             text-shadow: 0 4px 15px rgba(0,0,0,0.6);
         }
         
@@ -91,11 +91,12 @@
 
         p { 
             font-size: 13px; 
-            color: rgba(255,255,255,0.6); 
-            margin: 0 0 20px 0; 
+            color: rgba(255,255,255,0.55); 
+            margin: 0 0 22px 0; 
             text-align: center; 
             max-width: 800px;
-            letter-spacing: 0.2px;
+            letter-spacing: 0.3px;
+            font-weight: 300;
         }
 
         .nav-btn {
@@ -117,11 +118,12 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
+            font-family: inherit;
         }
         .nav-btn:hover {
             color: #ffffff;
             background-color: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.25);
             box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
         }
 
@@ -132,7 +134,7 @@
         .controls {
             margin-bottom: 25px;
             display: flex;
-            gap: 12px;
+            gap: 8px;
             align-items: center;
             background: rgba(255, 255, 255, 0.03);
             padding: 6px;
@@ -150,20 +152,20 @@
             padding: 8px 18px;
             font-size: 13px;
             font-weight: 400;
+            font-family: inherit;
             border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .btn:hover {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.05);
+            background-color: rgba(255, 255, 255, 0.06);
         }
         .btn.active {
             background-color: rgba(255, 255, 255, 0.93);
-            border-color: #ffffff;
             color: #080a0f;
             font-weight: 500;
-            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
         }
 
         /* スマホ縮小対応のためのコンテナ構造 */
@@ -176,7 +178,6 @@
             overflow: visible;
         }
 
-        /* 縮小後の実サイズを計算してセンタリングを保証する外枠 */
         .map-scale-shield {
             position: relative;
             overflow: visible;
@@ -185,7 +186,6 @@
             align-items: flex-start;
         }
 
-        /* 起点を top left に固定し縮小 */
         .map-wrapper {
             position: absolute;
             top: 0;
@@ -210,9 +210,9 @@
         .col-title {
             font-size: 11px;
             font-weight: 600;
-            letter-spacing: 2px;
+            letter-spacing: 2.5px;
             color: rgba(255,255,255,0.35);
-            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
             padding-bottom: 10px;
             margin: 0 40px;
             text-transform: uppercase;
@@ -226,84 +226,146 @@
             height: 100%;
             z-index: 1;
             pointer-events: none;
+            overflow: visible;
         }
 
+        /* ✨ index.htmlと統一したグラスモーフィズム＆ネオンエッジカード */
         .mode-card {
             position: absolute;
             width: 210px;
-            background-color: var(--card-bg);
-            border: 2px solid #ccc;
-            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1.2px solid var(--card-accent, rgba(255, 255, 255, 0.25));
+            border-radius: 12px;
             padding: 12px 10px;
             box-sizing: border-box;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 
+                0 8px 24px rgba(0, 0, 0, 0.45),
+                inset 0 0 16px var(--card-tint, rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             z-index: 2;
             cursor: grab;
-            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+                        top 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+                        background-color 0.25s ease,
+                        box-shadow 0.25s ease,
+                        border-color 0.25s ease,
+                        opacity 0.25s ease;
         }
         .mode-card:active {
             cursor: grabbing;
         }
-        .mode-card:hover {
-            transform: scale(1.04);
-            background-color: rgba(28, 15, 22, 0.9); 
-            z-index: 10;
+
+        /* ホバーまたはドラッグ中のフォーカスカード */
+        .mode-card.is-focused {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #ffffff;
+            border-width: 1.5px;
+            box-shadow: 
+                0 12px 32px rgba(0, 0, 0, 0.6),
+                0 0 20px var(--card-glow, rgba(255, 255, 255, 0.5)),
+                inset 0 0 20px var(--card-tint-strong, rgba(255, 255, 255, 0.15));
+            z-index: 20;
         }
 
-        .mode-name { font-weight: 500; font-size: 14px; margin-bottom: 4px; color: #ffffff; letter-spacing: -0.2px;}
-        .mode-degrees { font-size: 11px; letter-spacing: 0.5px; color: rgba(255,255,255,0.85); margin-bottom: 5px; white-space: nowrap; font-weight: 400;}
-        .mode-parent { font-size: 9px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;}
+        /* 1ステップで繋がっている隣接モードカード */
+        .mode-card.is-neighbor {
+            background: rgba(255, 255, 255, 0.055);
+            border-color: var(--card-accent);
+            border-width: 1.4px;
+            box-shadow: 
+                0 10px 28px rgba(0, 0, 0, 0.5),
+                0 0 14px var(--card-glow, rgba(255, 255, 255, 0.35)),
+                inset 0 0 16px var(--card-tint-strong);
+            z-index: 15;
+        }
 
-        /* PCでの凡例（通常表示） */
+        /* フォーカス時に無関係なカードを背景へ溶け込ませる */
+        .mode-card.is-dimmed {
+            opacity: 0.28;
+            filter: saturate(0.5);
+        }
+
+        .mode-name { 
+            font-weight: 500; 
+            font-size: 14px; 
+            margin-bottom: 4px; 
+            color: #ffffff; 
+            letter-spacing: 0.2px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+        .mode-degrees { 
+            font-size: 11px; 
+            letter-spacing: 0.6px; 
+            color: rgba(255,255,255,0.78); 
+            margin-bottom: 5px; 
+            white-space: nowrap; 
+            font-weight: 300;
+        }
+        .mode-parent { 
+            font-size: 9px; 
+            color: var(--card-accent); 
+            text-transform: uppercase; 
+            letter-spacing: 1.2px; 
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        /* PCでの凡例（グラス調に統一） */
         .legend {
             position: fixed;
             bottom: 20px;
             left: 20px;
-            background: rgba(8, 3, 6, 0.9);
+            background: rgba(255, 255, 255, 0.025);
             border: 1px solid var(--border-alpha);
-            padding: 14px;
-            border-radius: 10px;
+            padding: 14px 16px;
+            border-radius: 12px;
             font-size: 11px;
             z-index: 100;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: flex;
             flex-direction: column;
             gap: 6px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.45);
         }
         .legend-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
-        .legend-item { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7);}
-        .legend-color { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+        .legend-item { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.75); font-weight: 400; }
+        .legend-color { 
+            width: 10px; 
+            height: 10px; 
+            border-radius: 3px; 
+            flex-shrink: 0; 
+            box-shadow: 0 0 8px currentColor;
+        }
 
-        /* 🛠️ スマホ画面（幅768px以下）で2列グリッドにして超コンパクト化 */
+        /* スマホ画面（幅768px以下）で2列グリッドにしてコンパクト化 */
         @media (max-width: 768px) {
             .legend { 
-                padding: 6px 8px; 
+                padding: 7px 9px; 
                 bottom: 12px; 
                 left: 12px; 
-                max-width: 135px; /* 横幅を最適化 */
-                gap: 2px;
-                background: rgba(8, 3, 6, 0.95);
+                max-width: 140px;
+                gap: 3px;
+                background: rgba(8, 3, 6, 0.85);
             }
             .legend-title {
                 font-size: 9px !important;
-                letter-spacing: 0px !important;
+                letter-spacing: 0.5px !important;
                 margin-bottom: 2px !important;
-                opacity: 0.5;
+                opacity: 0.6;
             }
-            /* 縦並びから2列のグリッド配置に変更 */
             .legend-list {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 3px 6px;
+                gap: 4px 8px;
             }
             .legend-item { 
                 font-size: 9px; 
@@ -312,7 +374,7 @@
             .legend-color { 
                 width: 7px; 
                 height: 7px; 
-                border-radius: 1px; 
+                border-radius: 2px; 
             }
         }
 
@@ -334,7 +396,7 @@
     <button onclick="navigateWithFade('index.html')" class="nav-btn">➔ BACK TO WHEEL</button>
 
     <h1>28 Modes Network Map</h1>
-    <p>Drag any card freely to explore linkages. Automatically expands each mode into an optimized, overlap-free dynamic matrix based on tonality levels.</p>
+    <p>Hover or drag any glass card to illuminate 1-semitone voice-leading connections across the 28-mode matrix.</p>
 
     <div class="controls">
         <button class="btn active" id="btn-grid" onclick="changeLayout('grid')">By Parent Scale (Grid)</button>
@@ -357,15 +419,15 @@
     </div>
 
     <div class="legend">
-        <div class="legend-title" style="font-weight: 600; margin-bottom: 4px; color: #fff; letter-spacing: 0.5px;">Chord Colors (Ⅰ)</div>
+        <div class="legend-title" style="font-weight: 500; margin-bottom: 4px; color: rgba(255,255,255,0.85); letter-spacing: 0.8px; text-transform: uppercase; font-size: 10px;">Tonic Chord (Ⅰ)</div>
         <div class="legend-list">
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-M7);"></div>M7</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-augM7);"></div>augM7</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-7);"></div>7</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-m7b5);"></div>m7♭5</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-m7);"></div>m7</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-mM7);"></div>m(M7)</div>
-            <div class="legend-item"><div class="legend-color" style="background:var(--color-dim7);"></div>dim7</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-M7); color:var(--color-M7);"></div>M7</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-augM7); color:var(--color-augM7);"></div>augM7</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-7); color:var(--color-7);"></div>7</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-m7b5); color:var(--color-m7b5);"></div>m7♭5</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-m7); color:var(--color-m7);"></div>m7</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-mM7); color:var(--color-mM7);"></div>m(M7)</div>
+            <div class="legend-item"><div class="legend-color" style="background:var(--color-dim7); color:var(--color-dim7);"></div>dim7</div>
         </div>
     </div>
 
@@ -409,6 +471,7 @@
         ];
 
         let currentLayout = 'grid';
+        let activeFocusId = null; // 現在ホバーまたはドラッグ中のカードID
         const wrapper = document.getElementById("mapWrapper");
         const shield = document.getElementById("mapShield");
 
@@ -429,7 +492,15 @@
         }
 
         function getColorCode(chord) {
-            const colors = { "M7": "#dc2626", "augM7": "#d97706", "7": "#eab308", "m7♭5": "#16a34a", "m7": "#2563eb", "m(M7)": "#7c3aed", "dim7": "#ca228e" };
+            const colors = { 
+                "M7": "#ef4444", 
+                "augM7": "#f59e0b", 
+                "7": "#eab308", 
+                "m7♭5": "#22c55e", 
+                "m7": "#3b82f6", 
+                "m(M7)": "#8b5cf6", 
+                "dim7": "#ec4899" 
+            };
             return colors[chord] || "#ffffff";
         }
 
@@ -437,6 +508,39 @@
             let diffCount = 0;
             for(let i=0; i<7; i++) { if (scaleA[i] !== scaleB[i]) diffCount++; }
             return diffCount;
+        }
+
+        // 各モードの隣接リスト（1音違いのモードID集合）を事前計算
+        const adjacencyMap = {};
+        modesData.forEach(m => adjacencyMap[m.id] = new Set());
+        for (let i = 0; i < modesData.length; i++) {
+            for (let j = i + 1; j < modesData.length; j++) {
+                if (getDistance(modesData[i].semitones, modesData[j].semitones) === 1) {
+                    adjacencyMap[modesData[i].id].add(modesData[j].id);
+                    adjacencyMap[modesData[j].id].add(modesData[i].id);
+                }
+            }
+        }
+
+        // ✨ ホバー／ドラッグ時のカード＆エッジのハイライト制御
+        function updateFocusHighlight(focusId) {
+            activeFocusId = focusId;
+            modesData.forEach(m => {
+                const el = document.getElementById(m.id);
+                if (!el) return;
+                el.classList.remove('is-focused', 'is-neighbor', 'is-dimmed');
+
+                if (focusId) {
+                    if (m.id === focusId) {
+                        el.classList.add('is-focused');
+                    } else if (adjacencyMap[focusId].has(m.id)) {
+                        el.classList.add('is-neighbor');
+                    } else {
+                        el.classList.add('is-dimmed');
+                    }
+                }
+            });
+            drawEdges();
         }
 
         const parentOrder = { "Major": 1, "Melodic Minor": 2, "Harmonic Minor": 3, "Harmonic Major": 4 };
@@ -471,7 +575,13 @@
             card.id = mode.id;
             card.style.left = `${mode.gridX}px`;
             card.style.top = `${mode.gridY}px`;
-            card.style.borderColor = getColorCode(mode.chord);
+            
+            const accentColor = getColorCode(mode.chord);
+            // CSS変数にグラスモーフィズム＆ネオン発光用の色をセット
+            card.style.setProperty('--card-accent', accentColor + "99");
+            card.style.setProperty('--card-tint', accentColor + "14");
+            card.style.setProperty('--card-tint-strong', accentColor + "2e");
+            card.style.setProperty('--card-glow', accentColor + "66");
             
             card.innerHTML = `
                 <div class="mode-name">${mode.name}</div>
@@ -483,12 +593,21 @@
             let isDragging = false;
             let startX, startY, initialLeft, initialTop;
 
+            // ホバー連動
+            card.addEventListener('mouseenter', () => {
+                if (!isDragging) updateFocusHighlight(mode.id);
+            });
+            card.addEventListener('mouseleave', () => {
+                if (!isDragging) updateFocusHighlight(null);
+            });
+
             const startDrag = (e) => {
                 const pageX = e.pageX || e.touches[0].pageX;
                 const pageY = e.pageY || e.touches[0].pageY;
                 
                 isDragging = true;
-                card.style.transition = 'none'; 
+                updateFocusHighlight(mode.id);
+                card.style.transition = 'transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease'; 
                 card.style.zIndex = 1000;      
 
                 startX = pageX;
@@ -525,7 +644,8 @@
                 if (!isDragging) return;
                 isDragging = false;
                 card.style.zIndex = 2;
-                card.style.transition = 'left 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s';
+                card.style.transition = 'left 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease';
+                updateFocusHighlight(null);
                 
                 document.removeEventListener('mousemove', dragMove);
                 document.removeEventListener('mouseup', endDrag);
@@ -541,6 +661,8 @@
             const svg = document.getElementById("edge-svg");
             svg.innerHTML = "";
             
+            const endpointNodes = []; // フォーカス時に光らせる頂点ノード用
+
             for (let i = 0; i < modesData.length; i++) {
                 for (let j = i + 1; j < modesData.length; j++) {
                     const modeA = modesData[i];
@@ -551,44 +673,75 @@
                         const elB = document.getElementById(modeB.id);
                         
                         const x1 = elA.offsetLeft + 105;
-                        const y1 = elA.offsetTop + (elA.offsetHeight / 2 || 27);
+                        const y1 = elA.offsetTop + (elA.offsetHeight / 2 || 34);
                         const x2 = elB.offsetLeft + 105;
-                        const y2 = elB.offsetTop + (elB.offsetHeight / 2 || 27);
+                        const y2 = elB.offsetTop + (elB.offsetHeight / 2 || 34);
 
                         const colorA = getColorCode(modeA.chord);
                         const colorB = getColorCode(modeB.chord);
+
+                        // フォーカス状態に応じた透明度・太さ・発光の計算
+                        const isConnectedToFocus = activeFocusId && (modeA.id === activeFocusId || modeB.id === activeFocusId);
+                        let edgeOpacity = "0.28";
+                        let strokeWidth = "1.5";
+                        let glowFilter = "none";
+
+                        if (activeFocusId) {
+                            if (isConnectedToFocus) {
+                                edgeOpacity = "0.95";
+                                strokeWidth = "2.4";
+                                glowFilter = `drop-shadow(0 0 6px ${modeA.id === activeFocusId ? colorB : colorA})`;
+                                endpointNodes.push({ x: x1, y: y1, color: colorA });
+                                endpointNodes.push({ x: x2, y: y2, color: colorB });
+                            } else {
+                                edgeOpacity = "0.05";
+                            }
+                        }
 
                         if (modeA.chord === modeB.chord) {
                             const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                             line.setAttribute("x1", x1); line.setAttribute("y1", y1);
                             line.setAttribute("x2", x2); line.setAttribute("y2", y2);
                             line.setAttribute("stroke", colorA);
-                            line.setAttribute("stroke-width", "2");
-                            line.setAttribute("opacity", "0.4"); 
+                            line.setAttribute("stroke-width", strokeWidth);
+                            line.setAttribute("opacity", edgeOpacity);
+                            if (glowFilter !== "none") line.style.filter = glowFilter;
                             svg.appendChild(line);
                         } else {
                             const line1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
                             line1.setAttribute("x1", x1); line1.setAttribute("y1", y1);
                             line1.setAttribute("x2", x2); line1.setAttribute("y2", y2);
                             line1.setAttribute("stroke", colorA);
-                            line1.setAttribute("stroke-width", "2.5");
+                            line1.setAttribute("stroke-width", strokeWidth);
                             line1.setAttribute("stroke-dasharray", "6,6");
-                            line1.setAttribute("opacity", "0.7");
+                            line1.setAttribute("opacity", isConnectedToFocus ? "0.95" : (activeFocusId ? "0.05" : "0.38"));
+                            if (glowFilter !== "none") line1.style.filter = glowFilter;
                             svg.appendChild(line1);
 
                             const line2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
                             line2.setAttribute("x1", x1); line2.setAttribute("y1", y1);
                             line2.setAttribute("x2", x2); line2.setAttribute("y2", y2);
                             line2.setAttribute("stroke", colorB);
-                            line2.setAttribute("stroke-width", "2.5");
+                            line2.setAttribute("stroke-width", strokeWidth);
                             line2.setAttribute("stroke-dasharray", "6,6");
                             line2.setAttribute("stroke-dashoffset", "6");
-                            line2.setAttribute("opacity", "0.7");
+                            line2.setAttribute("opacity", isConnectedToFocus ? "0.95" : (activeFocusId ? "0.05" : "0.38"));
                             svg.appendChild(line2);
                         }
                     }
                 }
             }
+
+            // ✨ フォーカス中の接続点にコンステレーション風の光ノードを描画
+            endpointNodes.forEach(pt => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", pt.x);
+                circle.setAttribute("cy", pt.y);
+                circle.setAttribute("r", "3.5");
+                circle.setAttribute("fill", "#ffffff");
+                circle.style.filter = `drop-shadow(0 0 6px ${pt.color})`;
+                svg.appendChild(circle);
+            });
         }
 
         function changeLayout(type) {
