@@ -32,7 +32,7 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            padding: 30px 20px;
+            padding: 30px 20px 50px 20px;
             box-sizing: border-box;
             -webkit-font-smoothing: antialiased;
             position: relative;
@@ -62,7 +62,7 @@
             z-index: 1;
         }
 
-        h1, .controls, svg, #info, .section-title, .container-block, .nav-btn {
+        h1, .controls, svg, #info, .section-title, .container-block, .progression-panel, .nav-btn {
             position: relative;
             z-index: 2;
         }
@@ -153,7 +153,6 @@
         path.outer-note-sector:hover {
             filter: brightness(1.35);
         }
-        /* アルペジオ＆コード発音時のリアルタイム・パルス発光 */
         path.outer-note-sector.pulse-hit {
             fill: rgba(255, 255, 255, 0.42) !important;
             stroke: #ffffff !important;
@@ -326,6 +325,149 @@
             box-shadow: 0 0 12px var(--chord-glow, rgba(255,255,255,0.1));
         }
 
+        /* ✨ コード進行ビルダー＆プリセット専用スタイル */
+        .progression-panel {
+            width: 100%;
+            max-width: 620px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .preset-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .preset-btn {
+            padding: 5px 11px;
+            font-size: 11px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.3px;
+        }
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .prog-slot {
+            position: relative;
+            height: 62px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px dashed rgba(255, 255, 255, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+        .prog-slot.filled {
+            border-style: solid;
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--slot-color, rgba(255, 255, 255, 0.3));
+            box-shadow: inset 0 0 12px var(--slot-tint, transparent);
+        }
+        .prog-slot.filled:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-1px);
+        }
+        .prog-slot.selected-target {
+            border-color: rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .prog-slot.is-playing {
+            transform: scale(1.04);
+            background: rgba(255, 255, 255, 0.14);
+            border-color: #ffffff !important;
+            box-shadow: 0 0 18px var(--slot-color, rgba(255, 255, 255, 0.6)),
+                        inset 0 0 15px var(--slot-tint, rgba(255, 255, 255, 0.2));
+        }
+
+        .slot-bar-num {
+            position: absolute;
+            top: 5px;
+            left: 8px;
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+        }
+
+        .slot-remove {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.35);
+            line-height: 1;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .slot-remove:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .prog-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .play-prog-btn {
+            padding: 7px 22px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #080a0f;
+            border: 1px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+        }
+        .play-prog-btn:hover {
+            background: #ffffff;
+            color: #080a0f;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+        }
+        .play-prog-btn.playing {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.6);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .clear-prog-btn {
+            padding: 7px 14px;
+            font-size: 11px;
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
         /* プレミアム・ナビゲーションボタン専用スタイル */
         .nav-btn {
             position: fixed;
@@ -393,6 +535,17 @@
     <div class="section-title" id="chords-title" style="display:none;">Diatonic Chords</div>
     <div class="container-block" id="chord-area"></div>
 
+    <!-- ✨ コード進行スロット＆プリセット（五度圏には手を加えず光パルスのみ連動） -->
+    <div class="section-title" id="prog-title" style="display:none;">Chord Progression</div>
+    <div class="progression-panel" id="prog-panel" style="display:none;">
+        <div class="preset-row" id="preset-area"></div>
+        <div class="slots-grid" id="slots-area"></div>
+        <div class="prog-controls">
+            <button class="play-prog-btn" id="play-prog-btn">▶ PLAY LOOP</button>
+            <button class="clear-prog-btn" id="clear-prog-btn">CLEAR</button>
+        </div>
+    </div>
+
     <script>
         const chromatic = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
         const circleOfFifths = ["C", "G", "D", "A", "E", "B", "F#/Gb", "C#/Db", "G#/Ab", "D#/Eb", "A#/Bb", "F"];
@@ -424,6 +577,27 @@
             "harmonic-major": ["Harmonic Major", "Dorian ♭5", "Phrygian ♭4", "Lydian ♭3", "Mixolydian ♭2", "Lydian Augmented ♯2", "Locrian 𝄫7"]
         };
 
+        // 定番〜ジャズ・モーダルまで網羅した12種類のコード進行プリセット（0始まりのスケール度数インデックス）
+        const progressionPresets = [
+            // 定番・ポップス系
+            { name: "II – V – I – VI", degrees: [1, 4, 0, 5] },
+            { name: "Royal Road (IV–V–III–VI)", degrees: [3, 4, 2, 5] },
+            { name: "Pop Canon (I–V–VI–IV)", degrees: [0, 4, 5, 3] },
+            { name: "Just the Two (IV–III–VI–I)", degrees: [3, 2, 5, 0] },
+            { name: "Komuro (VI–IV–V–I)", degrees: [5, 3, 4, 0] },
+            { name: "50s Doo-Wop (I–VI–IV–V)", degrees: [0, 5, 3, 4] },
+            { name: "Descending (I–VII–VI–V)", degrees: [0, 6, 5, 4] },
+
+            // ジャズ・循環系
+            { name: "Jazz II–V–I–IV", degrees: [1, 4, 0, 3] },
+            { name: "Turnaround (III–VI–II–V)", degrees: [2, 5, 1, 4] },
+            { name: "Deceptive (II–V–III–VI)", degrees: [1, 4, 2, 5] },
+
+            // モーダル・浮遊感系
+            { name: "Modal Shuttle (I–II–I–II)", degrees: [0, 1, 0, 1] },
+            { name: "Cadence (VI–VII–I–I)", degrees: [5, 6, 0, 0] }
+        ];
+
         let audioCtx = null;
         const noteFreqs = {
             "C": 261.63, "Db": 277.18, "D": 293.66, "Eb": 311.13, "E": 329.63, "F": 349.23,
@@ -433,7 +607,15 @@
 
         let currentSelectedRoot = null; 
         let currentRotationIndex = 0;
-        let activeTimers = []; // 連打時に前のアルペジオタイマーをクリアするための配列
+        let activeTimers = [];
+
+        // コード進行ビルダー用の状態
+        let currentDiatonicChords = [];
+        let progressionSlots = [1, 4, 0, 5];
+        let activeTargetSlot = 0;
+        let isPlayingProgression = false;
+        let progressionInterval = null;
+        let currentPlayStep = -1;
 
         const baseNotePositions = { "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11 };
         const alphabetList = ["C", "D", "E", "F", "G", "A", "B"];
@@ -475,7 +657,6 @@
             });
         }
 
-        // ✨ 視覚パルス発火関数（音と光のシンクロ）
         function triggerVisualPulse(noteName, duration = 260) {
             const clean = normalizeInternalNote(noteName);
             const pOuter = document.getElementById(`path-${clean}`);
@@ -493,15 +674,14 @@
             }, duration);
         }
 
-        function playNotes(chordNotes) {
+        function playNotes(chordNotes, durationSec = 1.8) {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             const now = audioCtx.currentTime;
             
             const cleanNotes = chordNotes.map(normalizeInternalNote);
             const rootFreq = noteFreqs[cleanNotes[0]];
 
-            // コード構成音4つをホイール上で同時に発光させる
-            cleanNotes.forEach(n => triggerVisualPulse(n, 550));
+            cleanNotes.forEach(n => triggerVisualPulse(n, Math.min(durationSec * 450, 750)));
 
             const masterGain = audioCtx.createGain();
             masterGain.gain.setValueAtTime(0.25, now);
@@ -529,14 +709,14 @@
 
                     gain.gain.setValueAtTime(0, now);
                     gain.gain.linearRampToValueAtTime(0.1, now + 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
                     
                     osc.connect(filter);
                     filter.connect(gain);
                     gain.connect(masterGain);
                     
                     osc.start(now);
-                    osc.stop(now + 1.8);
+                    osc.stop(now + durationSec);
                 });
             });
         }
@@ -548,7 +728,6 @@
             const cleanNote = normalizeInternalNote(noteName);
             const cleanRoot = normalizeInternalNote(referenceRoot);
             
-            // 発音と同時に視覚パルスを発火
             triggerVisualPulse(cleanNote, isLast ? 450 : 220);
 
             let freq = noteFreqs[cleanNote];
@@ -625,8 +804,7 @@
         const modesArea = document.getElementById('modes-area');
         const chordArea = document.getElementById('chord-area');
 
-        // 幾何学レイヤーのグループ（セクターの上、テキストの下または中央エリアに配置）
-        const wheelAngles = {}; // 各音の角度(ラジアン)を保存
+        const wheelAngles = {};
 
         circleOfFifths.forEach((displayNote, i) => {
             const internalNote = displayToInternal[displayNote];
@@ -643,7 +821,6 @@
 
             const hue = (160 + i * 30) % 360;
             
-            // 外周パス
             const x1_out = 200 * Math.cos(radStart); const y1_out = 200 * Math.sin(radStart);
             const x2_out = 200 * Math.cos(radEnd);   const y2_out = 200 * Math.sin(radEnd);
             const x1_mid = 142 * Math.cos(radEnd);   const y1_mid = 142 * Math.sin(radEnd);
@@ -682,7 +859,6 @@
             pathOuter.dataset.dimmedStroke = dimmedOuterStroke;
             svg.appendChild(pathOuter);
 
-            // 内周パス
             const x1_mid_in = 136 * Math.cos(radStart); const y1_mid_in = 136 * Math.sin(radStart);
             const x2_mid_in = 136 * Math.cos(radEnd);   const y2_mid_in = 136 * Math.sin(radEnd);
             const x1_in     = 90 * Math.cos(radEnd);    const y1_in     = 90 * Math.sin(radEnd);
@@ -698,7 +874,6 @@
             pathInner.setAttribute("stroke-width", "1");
             svg.appendChild(pathInner);
 
-            // 音名ラベル
             const tX = 171 * Math.cos(centerRad); const tY = 171 * Math.sin(centerRad);
             const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
             text.setAttribute("x", tX); text.setAttribute("y", tY);
@@ -709,7 +884,6 @@
             text.textContent = displayNote;
             svg.appendChild(text);
 
-            // クオリティラベル
             const qX = 113 * Math.cos(centerRad); const qY = 113 * Math.sin(centerRad);
             const qText = document.createElementNS("http://www.w3.org/2000/svg", "text");
             qText.setAttribute("x", qX); qText.setAttribute("y", qY);
@@ -725,12 +899,10 @@
             });
         });
 
-        // ✨ 中央の幾何学コンステレーション＆センター・コアディスプレイ要素を作成
         const constellationGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
         constellationGroup.setAttribute("id", "constellation-layer");
         svg.appendChild(constellationGroup);
 
-        // ポリゴン（7角形）
         const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         poly.setAttribute("id", "constellation-polygon");
         poly.setAttribute("fill", "rgba(255, 255, 255, 0.03)");
@@ -739,12 +911,10 @@
         poly.setAttribute("opacity", "0");
         constellationGroup.appendChild(poly);
 
-        // 頂点ノードグループ
         const nodesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
         nodesGroup.setAttribute("id", "constellation-nodes");
         constellationGroup.appendChild(nodesGroup);
 
-        // 中央のグラス・コアリング
         const coreCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         coreCircle.setAttribute("id", "center-core");
         coreCircle.setAttribute("cx", "0");
@@ -755,7 +925,6 @@
         coreCircle.setAttribute("stroke-width", "1");
         constellationGroup.appendChild(coreCircle);
 
-        // 中央のルート音テキスト
         const centerRootText = document.createElementNS("http://www.w3.org/2000/svg", "text");
         centerRootText.setAttribute("id", "center-root-text");
         centerRootText.setAttribute("x", "0");
@@ -765,7 +934,6 @@
         centerRootText.setAttribute("opacity", "0");
         constellationGroup.appendChild(centerRootText);
 
-        // 中央のモード名テキスト
         const centerModeText = document.createElementNS("http://www.w3.org/2000/svg", "text");
         centerModeText.setAttribute("id", "center-mode-text");
         centerModeText.setAttribute("x", "0");
@@ -782,8 +950,165 @@
             }
         });
 
-        function renderModalUniverse(modeRotationIndex) {
-            // 再生中のアルペジオタイマーがあればリセット
+        // ✨ コード進行スロットの描画・操作ロジック
+        const numerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
+
+        function stopProgressionLoop() {
+            isPlayingProgression = false;
+            currentPlayStep = -1;
+            if (progressionInterval) {
+                clearInterval(progressionInterval);
+                progressionInterval = null;
+            }
+            const playBtn = document.getElementById('play-prog-btn');
+            if (playBtn) {
+                playBtn.textContent = "▶ PLAY LOOP";
+                playBtn.classList.remove('playing');
+            }
+            renderProgressionSlots();
+        }
+
+        function startProgressionLoop(oneShot = false) {
+            stopProgressionLoop();
+            if (progressionSlots.every(s => s === null)) return;
+
+            isPlayingProgression = true;
+            const playBtn = document.getElementById('play-prog-btn');
+            if (playBtn) {
+                playBtn.textContent = "■ STOP";
+                playBtn.classList.add('playing');
+            }
+
+            let step = 0;
+            const stepDurationMs = 1150;
+
+            const triggerStep = () => {
+                let attempts = 0;
+                while (progressionSlots[step] === null && attempts < 4) {
+                    step = (step + 1) % 4;
+                    attempts++;
+                }
+                if (attempts >= 4) {
+                    stopProgressionLoop();
+                    return;
+                }
+
+                currentPlayStep = step;
+                renderProgressionSlots();
+
+                const degIdx = progressionSlots[step];
+                const chordObj = currentDiatonicChords[degIdx];
+                if (chordObj) {
+                    playNotes(chordObj.notes, 1.3);
+                }
+
+                step++;
+                if (step >= 4) {
+                    if (oneShot) {
+                        setTimeout(() => {
+                            if (isPlayingProgression) stopProgressionLoop();
+                        }, stepDurationMs);
+                        clearInterval(progressionInterval);
+                        progressionInterval = null;
+                        return;
+                    }
+                    step = 0;
+                }
+            };
+
+            triggerStep();
+            progressionInterval = setInterval(triggerStep, stepDurationMs);
+        }
+
+        function renderProgressionSlots() {
+            const slotsArea = document.getElementById('slots-area');
+            if (!slotsArea) return;
+            slotsArea.innerHTML = "";
+
+            progressionSlots.forEach((degIdx, slotIdx) => {
+                const slotEl = document.createElement('div');
+                slotEl.className = 'prog-slot';
+                if (slotIdx === activeTargetSlot && !isPlayingProgression) {
+                    slotEl.classList.add('selected-target');
+                }
+                if (slotIdx === currentPlayStep && isPlayingProgression) {
+                    slotEl.classList.add('is-playing');
+                }
+
+                if (degIdx !== null && currentDiatonicChords[degIdx]) {
+                    const chord = currentDiatonicChords[degIdx];
+                    const color = getChordColor(chord.quality);
+                    slotEl.classList.add('filled');
+                    slotEl.style.setProperty('--slot-color', color + "99");
+                    slotEl.style.setProperty('--slot-tint', color + "22");
+
+                    slotEl.innerHTML = `
+                        <span class="slot-bar-num">${slotIdx + 1}</span>
+                        <span class="slot-remove" title="Remove">×</span>
+                        <span style="color:${color}; font-size:10px; font-weight:600; opacity:0.85;">${numerals[degIdx]}</span>
+                        <span style="color:#ffffff; font-size:13px; font-weight:400;">${chord.label}</span>
+                    `;
+
+                    slotEl.querySelector('.slot-remove').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        progressionSlots[slotIdx] = null;
+                        activeTargetSlot = slotIdx;
+                        renderProgressionSlots();
+                    });
+
+                    slotEl.addEventListener('click', () => {
+                        activeTargetSlot = slotIdx;
+                        playNotes(chord.notes);
+                        renderProgressionSlots();
+                    });
+                } else {
+                    slotEl.innerHTML = `
+                        <span class="slot-bar-num">${slotIdx + 1}</span>
+                        <span style="color:rgba(255,255,255,0.22); font-size:11px;">+ Empty</span>
+                    `;
+                    slotEl.addEventListener('click', () => {
+                        activeTargetSlot = slotIdx;
+                        renderProgressionSlots();
+                    });
+                }
+
+                slotsArea.appendChild(slotEl);
+            });
+        }
+
+        function initProgressionPresets() {
+            const presetArea = document.getElementById('preset-area');
+            presetArea.innerHTML = "";
+            progressionPresets.forEach(preset => {
+                const btn = document.createElement('button');
+                btn.className = 'preset-btn';
+                btn.textContent = preset.name;
+                btn.addEventListener('click', () => {
+                    progressionSlots = [...preset.degrees];
+                    activeTargetSlot = 0;
+                    renderProgressionSlots();
+                    startProgressionLoop(true);
+                });
+                presetArea.appendChild(btn);
+            });
+        }
+
+        document.getElementById('play-prog-btn').addEventListener('click', () => {
+            if (isPlayingProgression) {
+                stopProgressionLoop();
+            } else {
+                startProgressionLoop(false);
+            }
+        });
+
+        document.getElementById('clear-prog-btn').addEventListener('click', () => {
+            stopProgressionLoop();
+            progressionSlots = [null, null, null, null];
+            activeTargetSlot = 0;
+            renderProgressionSlots();
+        });
+
+        function renderModalUniverse(modeRotationIndex, playArpeggio = true) {
             activeTimers.forEach(t => clearTimeout(t));
             activeTimers = [];
 
@@ -794,6 +1119,8 @@
             info.style.color = "#ffffff";
             document.getElementById('modes-title').style.display = 'block';
             document.getElementById('chords-title').style.display = 'block';
+            document.getElementById('prog-title').style.display = 'block';
+            document.getElementById('prog-panel').style.display = 'flex';
 
             const hasEnharmonic = enharmonicPairs[currentSelectedRoot] !== undefined;
             enharmonicToggle.style.display = hasEnharmonic ? 'inline-block' : 'none';
@@ -828,7 +1155,6 @@
             }
             const modalRootLabel = modalSmartLabels[0];
 
-            // 一旦すべてのセクターを背景に溶け込ませる
             circleOfFifths.forEach(dn => {
                 const inote = displayToInternal[dn];
                 const pOuter = document.getElementById(`path-${inote}`);
@@ -861,7 +1187,7 @@
             });
 
             const diatonicChords = [];
-            const scaleWheelPoints = []; // 幾何学ポリゴン描画用の頂点リスト
+            const scaleWheelPoints = [];
             let rootHue = 200;
 
             for(let deg = 0; deg < 7; deg++) {
@@ -879,7 +1205,6 @@
                 const wheelInfo = wheelAngles[cleanR];
                 if (deg === 0) rootHue = wheelInfo.hue;
 
-                // 内周のすぐ内側（r=82）にポリゴンの頂点を配置
                 const polyRadius = 82;
                 scaleWheelPoints.push({
                     note: cleanR,
@@ -930,7 +1255,8 @@
                 }
             }
 
-            // ✨ 幾何学ポリゴンを時計回り順にソートして描画
+            currentDiatonicChords = diatonicChords;
+
             scaleWheelPoints.sort((a, b) => a.order - b.order);
             const pointsStr = scaleWheelPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
             poly.setAttribute("points", pointsStr);
@@ -939,7 +1265,6 @@
             poly.style.filter = `drop-shadow(0 0 8px hsla(${rootHue}, 85%, 60%, 0.3))`;
             poly.setAttribute("opacity", "1");
 
-            // 頂点ノードを描画
             nodesGroup.innerHTML = "";
             scaleWheelPoints.forEach(p => {
                 const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -955,7 +1280,6 @@
                 nodesGroup.appendChild(circle);
             });
 
-            // ✨ センター・コアディスプレイ更新
             const activeModeName = modeNames[currentParentScale][modeRotationIndex];
             coreCircle.setAttribute("stroke", `hsla(${rootHue}, 75%, 65%, 0.3)`);
             coreCircle.style.filter = `drop-shadow(0 0 15px hsla(${rootHue}, 75%, 50%, 0.2))`;
@@ -964,20 +1288,20 @@
             centerRootText.style.fontSize = modalRootLabel.length > 2 ? "22px" : "28px";
             centerRootText.setAttribute("opacity", "1");
 
-            // 長いモード名は短縮またはフォントサイズ調整してコアに収める
             const shortMode = activeModeName.split('/')[0].trim();
             centerModeText.textContent = shortMode;
             centerModeText.style.fontSize = shortMode.length > 14 ? "6.8px" : "8px";
             centerModeText.setAttribute("opacity", "1");
 
-            // アルペジオ再生＆光シンクロ
-            const arpeggioNotes = [...modalScaleNotes, modalScaleNotes[0]];
-            arpeggioNotes.forEach((noteName, index) => {
-                const timerId = setTimeout(() => {
-                    playSingleNote(noteName, index, index === 7, arpeggioNotes[0]);
-                }, index * 170);
-                activeTimers.push(timerId);
-            });
+            if (playArpeggio && !isPlayingProgression) {
+                const arpeggioNotes = [...modalScaleNotes, modalScaleNotes[0]];
+                arpeggioNotes.forEach((noteName, index) => {
+                    const timerId = setTimeout(() => {
+                        playSingleNote(noteName, index, index === 7, arpeggioNotes[0]);
+                    }, index * 170);
+                    activeTimers.push(timerId);
+                });
+            }
 
             const textScaleSequence = modalSmartLabels.join('  ·  ');
             info.innerHTML = `<span style="font-size:13px; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4);">Current Mode</span><br><span style="font-size:17px; font-weight:300; color:#fff;">${modalRootLabel} ${activeModeName}</span><br><span style="font-size:13px; color:rgba(255, 255, 255, 0.5); font-weight:300; letter-spacing:0.5px;">${textScaleSequence}</span>`;
@@ -991,13 +1315,12 @@
                 if(idx === modeRotationIndex) modeBtn.className = 'active-mode-btn';
                 
                 modeBtn.addEventListener('click', () => {
-                    renderModalUniverse(idx); 
+                    renderModalUniverse(idx, true); 
                 });
                 modesArea.appendChild(modeBtn);
             });
 
             chordArea.innerHTML = "";
-            const numerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
             diatonicChords.forEach((chord, idx) => {
                 const btn = document.createElement('button');
                 btn.className = 'chord-btn';
@@ -1008,15 +1331,21 @@
                 
                 btn.addEventListener('click', () => {
                     playNotes(chord.notes);
+                    progressionSlots[activeTargetSlot] = idx;
+                    activeTargetSlot = (activeTargetSlot + 1) % 4;
+                    renderProgressionSlots();
                 });
                 chordArea.appendChild(btn);
             });
+
+            renderProgressionSlots();
         }
 
         scaleSelect.addEventListener('change', () => {
             if (currentSelectedRoot) {
-                renderModalUniverse(0);
+                renderModalUniverse(0, true);
             } else {
+                stopProgressionLoop();
                 activeTimers.forEach(t => clearTimeout(t));
                 activeTimers = [];
 
@@ -1047,12 +1376,16 @@
                 modesArea.innerHTML = ""; chordArea.innerHTML = "";
                 document.getElementById('modes-title').style.display = 'none';
                 document.getElementById('chords-title').style.display = 'none';
+                document.getElementById('prog-title').style.display = 'none';
+                document.getElementById('prog-panel').style.display = 'none';
                 enharmonicToggle.style.display = 'none';
                 info.style.color = "rgba(255, 255, 255, 0.6)";
                 info.textContent = "Select a Parent Scale, then click a note on the wheel to begin.";
                 currentSelectedRoot = null;
             }
         });
+
+        initProgressionPresets();
 
         /* 🎬 ページフェードイン・アウト処理 */
         window.addEventListener('DOMContentLoaded', () => {
@@ -1063,6 +1396,7 @@
         });
 
         function navigateWithFade(url) {
+            stopProgressionLoop();
             const overlay = document.getElementById('fadeOverlay');
             overlay.style.opacity = '1';
             setTimeout(() => {
