@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>28 Modes Dynamic Network Map</title>
     <style>
-        /* index.htmlと共通の数値型カスタムプロパティ定義 */
+        /* Define numeric custom properties synchronized with index.html */
         @property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
         @property --y1 { syntax: '<percentage>'; inherits: false; initial-value: -10%; }
         @property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
@@ -18,7 +18,7 @@
             --text-color: #f0f3f8;
             --border-alpha: rgba(255, 255, 255, 0.08);
             
-            /* index.htmlと統一した鮮やかなネオンコードカラー */
+            /* Neon Chord Colors synchronized with index.html */
             --color-M7: #ef4444;
             --color-augM7: #f59e0b;
             --color-7: #eab308;
@@ -168,7 +168,7 @@
             box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
         }
 
-        /* スマホ縮小対応のためのコンテナ構造 */
+        /* Responsive Scaling Container */
         .map-container {
             width: 100%;
             max-width: 1400px;
@@ -229,7 +229,7 @@
             overflow: visible;
         }
 
-        /* ✨ index.htmlと統一したグラスモーフィズム＆ネオンエッジカード */
+        /* Glassmorphic & Neon Edge Mode Cards */
         .mode-card {
             position: absolute;
             width: 210px;
@@ -258,7 +258,6 @@
             cursor: grabbing;
         }
 
-        /* ホバーまたはドラッグ中のフォーカスカード */
         .mode-card.is-focused {
             transform: scale(1.05);
             background: rgba(255, 255, 255, 0.08);
@@ -271,7 +270,6 @@
             z-index: 20;
         }
 
-        /* 1ステップで繋がっている隣接モードカード */
         .mode-card.is-neighbor {
             background: rgba(255, 255, 255, 0.055);
             border-color: var(--card-accent);
@@ -283,7 +281,6 @@
             z-index: 15;
         }
 
-        /* フォーカス時に無関係なカードを背景へ溶け込ませる */
         .mode-card.is-dimmed {
             opacity: 0.28;
             filter: saturate(0.5);
@@ -314,7 +311,7 @@
             opacity: 0.85;
         }
 
-        /* PCでの凡例（グラス調に統一） */
+        /* Legend Panel */
         .legend {
             position: fixed;
             bottom: 20px;
@@ -346,7 +343,6 @@
             box-shadow: 0 0 8px currentColor;
         }
 
-        /* スマホ画面（幅768px以下）で2列グリッドにしてコンパクト化 */
         @media (max-width: 768px) {
             .legend { 
                 padding: 7px 9px; 
@@ -471,7 +467,7 @@
         ];
 
         let currentLayout = 'grid';
-        let activeFocusId = null; // 現在ホバーまたはドラッグ中のカードID
+        let activeFocusId = null;
         const wrapper = document.getElementById("mapWrapper");
         const shield = document.getElementById("mapShield");
 
@@ -510,7 +506,7 @@
             return diffCount;
         }
 
-        // 各モードの隣接リスト（1音違いのモードID集合）を事前計算
+        // Precompute adjacency map for 1-semitone voice-leading neighbors
         const adjacencyMap = {};
         modesData.forEach(m => adjacencyMap[m.id] = new Set());
         for (let i = 0; i < modesData.length; i++) {
@@ -522,7 +518,7 @@
             }
         }
 
-        // ✨ ホバー／ドラッグ時のカード＆エッジのハイライト制御
+        // Focus Highlighting on Hover / Drag
         function updateFocusHighlight(focusId) {
             activeFocusId = focusId;
             modesData.forEach(m => {
@@ -577,7 +573,6 @@
             card.style.top = `${mode.gridY}px`;
             
             const accentColor = getColorCode(mode.chord);
-            // CSS変数にグラスモーフィズム＆ネオン発光用の色をセット
             card.style.setProperty('--card-accent', accentColor + "99");
             card.style.setProperty('--card-tint', accentColor + "14");
             card.style.setProperty('--card-tint-strong', accentColor + "2e");
@@ -593,7 +588,6 @@
             let isDragging = false;
             let startX, startY, initialLeft, initialTop;
 
-            // ホバー連動
             card.addEventListener('mouseenter', () => {
                 if (!isDragging) updateFocusHighlight(mode.id);
             });
@@ -661,7 +655,7 @@
             const svg = document.getElementById("edge-svg");
             svg.innerHTML = "";
             
-            const endpointNodes = []; // フォーカス時に光らせる頂点ノード用
+            const endpointNodes = [];
 
             for (let i = 0; i < modesData.length; i++) {
                 for (let j = i + 1; j < modesData.length; j++) {
@@ -680,7 +674,6 @@
                         const colorA = getColorCode(modeA.chord);
                         const colorB = getColorCode(modeB.chord);
 
-                        // フォーカス状態に応じた透明度・太さ・発光の計算
                         const isConnectedToFocus = activeFocusId && (modeA.id === activeFocusId || modeB.id === activeFocusId);
                         let edgeOpacity = "0.28";
                         let strokeWidth = "1.5";
@@ -732,7 +725,6 @@
                 }
             }
 
-            // ✨ フォーカス中の接続点にコンステレーション風の光ノードを描画
             endpointNodes.forEach(pt => {
                 const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
                 circle.setAttribute("cx", pt.x);
@@ -791,7 +783,7 @@
             drawEdges();
         });
 
-        /* 🎬 フェードイン・アウト用のスクリプト */
+        /* Page Fade-In & Fade-Out Transition */
         window.addEventListener('DOMContentLoaded', () => {
             const overlay = document.getElementById('fadeOverlay');
             setTimeout(() => {

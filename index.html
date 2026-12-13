@@ -8,12 +8,12 @@
     <meta property="og:url" content="https://dara-dara-bouka.github.io/immersive-circle-of-fifths/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Immersive Circle of Fifths">
-    <meta property="og:description" content="五度圏（Circle of Fifths）を視覚と聴覚で直感的に理解する、インタラクティブな音楽理論ツール。ハーモニック・メジャー等の各種モードやダイアトニックコードに完全対応。">
+    <meta property="og:description" content="An interactive music theory visualizer and synthesizer to explore the Circle of Fifths, modal scales, and diatonic chord progressions.">
     <meta property="og:image" content="https://dara-dara-bouka.github.io/immersive-circle-of-fifths/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
-        /* 最新のCSS機能で座標を数値として定義 */
+        /* Define numeric custom properties for smooth radial gradient animation */
         @property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
         @property --y1 { syntax: '<percentage>'; inherits: false; initial-value: -10%; }
         @property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
@@ -21,7 +21,7 @@
         @property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 10%; }
         @property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
 
-        /* モダンミニマル・プレミアムテーマ：完全シームレス・アンビエントオーロラ */
+        /* Modern Minimal Premium Theme: Seamless Ambient Aurora */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #080a0f;
@@ -140,7 +140,7 @@
             overflow: visible;
         }
         
-        /* ✨ 外周セクター：グラス調＆ネオンエッジ */
+        /* Outer Sectors: Glassmorphic & Neon Edge */
         path.outer-note-sector {
             cursor: pointer;
             transform-origin: 0px 0px;
@@ -161,7 +161,7 @@
             transform: scale(1.03);
         }
 
-        /* ✨ 内周セクター：半透明＋コードカラー枠線 */
+        /* Inner Sectors: Translucent Tint & Chord Quality Stroke */
         path.inner-quality-sector {
             transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
                         stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -202,7 +202,7 @@
             fill: rgba(255, 255, 255, 0.14) !important;
         }
 
-        /* ✨ 幾何学コンステレーション（星座ポリゴン） */
+        /* Geometric Constellation Polygon */
         #constellation-polygon {
             transition: opacity 0.5s ease, stroke 0.5s ease, fill 0.5s ease;
             pointer-events: none;
@@ -217,7 +217,7 @@
             filter: drop-shadow(0 0 8px #ffffff);
         }
 
-        /* ✨ センター・コアディスプレイ */
+        /* Center Core Display */
         #center-core {
             transition: all 0.5s ease;
             pointer-events: none;
@@ -325,7 +325,7 @@
             box-shadow: 0 0 12px var(--chord-glow, rgba(255,255,255,0.1));
         }
 
-        /* ✨ コード進行ビルダー＆プリセット専用スタイル */
+        /* Chord Progression Builder & Presets */
         .progression-panel {
             width: 100%;
             max-width: 620px;
@@ -468,7 +468,7 @@
             color: rgba(255, 255, 255, 0.5);
         }
 
-        /* プレミアム・ナビゲーションボタン専用スタイル */
+        /* Premium Navigation Button */
         .nav-btn {
             position: fixed;
             top: 20px;
@@ -496,7 +496,7 @@
             box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
         }
 
-        /* 🎬 ページ遷移用のフェードカーテン */
+        /* Page Transition Fade Curtain */
         .fade-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
@@ -535,7 +535,7 @@
     <div class="section-title" id="chords-title" style="display:none;">Diatonic Chords</div>
     <div class="container-block" id="chord-area"></div>
 
-    <!-- ✨ コード進行スロット＆プリセット（五度圏には手を加えず光パルスのみ連動） -->
+    <!-- Chord Progression Slots & Presets -->
     <div class="section-title" id="prog-title" style="display:none;">Chord Progression</div>
     <div class="progression-panel" id="prog-panel" style="display:none;">
         <div class="preset-row" id="preset-area"></div>
@@ -577,9 +577,9 @@
             "harmonic-major": ["Harmonic Major", "Dorian ♭5", "Phrygian ♭4", "Lydian ♭3", "Mixolydian ♭2", "Lydian Augmented ♯2", "Locrian 𝄫7"]
         };
 
-        // 定番〜ジャズ・モーダルまで網羅した12種類のコード進行プリセット（0始まりのスケール度数インデックス）
+        // 12 Chord Progression Presets across Pop, Jazz, and Modal styles (0-indexed scale degrees)
         const progressionPresets = [
-            // 定番・ポップス系
+            // Pop & Classic Standards
             { name: "II – V – I – VI", degrees: [1, 4, 0, 5] },
             { name: "Royal Road (IV–V–III–VI)", degrees: [3, 4, 2, 5] },
             { name: "Pop Canon (I–V–VI–IV)", degrees: [0, 4, 5, 3] },
@@ -588,12 +588,12 @@
             { name: "50s Doo-Wop (I–VI–IV–V)", degrees: [0, 5, 3, 4] },
             { name: "Descending (I–VII–VI–V)", degrees: [0, 6, 5, 4] },
 
-            // ジャズ・循環系
+            // Jazz & Turnarounds
             { name: "Jazz II–V–I–IV", degrees: [1, 4, 0, 3] },
             { name: "Turnaround (III–VI–II–V)", degrees: [2, 5, 1, 4] },
             { name: "Deceptive (II–V–III–VI)", degrees: [1, 4, 2, 5] },
 
-            // モーダル・浮遊感系
+            // Modal & Floating
             { name: "Modal Shuttle (I–II–I–II)", degrees: [0, 1, 0, 1] },
             { name: "Cadence (VI–VII–I–I)", degrees: [5, 6, 0, 0] }
         ];
@@ -609,7 +609,7 @@
         let currentRotationIndex = 0;
         let activeTimers = [];
 
-        // コード進行ビルダー用の状態
+        // Progression Builder State
         let currentDiatonicChords = [];
         let progressionSlots = [1, 4, 0, 5];
         let activeTargetSlot = 0;
@@ -950,7 +950,7 @@
             }
         });
 
-        // ✨ コード進行スロットの描画・操作ロジック
+        // Chord Progression Slots Logic
         const numerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
         function stopProgressionLoop() {
@@ -1387,7 +1387,7 @@
 
         initProgressionPresets();
 
-        /* 🎬 ページフェードイン・アウト処理 */
+        /* Page Fade-In & Fade-Out Transition */
         window.addEventListener('DOMContentLoaded', () => {
             const overlay = document.getElementById('fadeOverlay');
             setTimeout(() => {
