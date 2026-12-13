@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -138,48 +137,109 @@
 
         svg { 
             margin: 10px 0;
-            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.6));
+            overflow: visible;
         }
         
+        /* ✨ 外周セクター：グラス調＆ネオンエッジ */
         path.outer-note-sector {
-            stroke: #080a0f;
-            stroke-width: 2px;
             cursor: pointer;
-            transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s;
+            transform-origin: 0px 0px;
+            transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        stroke-width 0.3s ease,
+                        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.3s ease;
         }
         path.outer-note-sector:hover {
-            filter: brightness(1.15);
+            filter: brightness(1.35);
+        }
+        /* アルペジオ＆コード発音時のリアルタイム・パルス発光 */
+        path.outer-note-sector.pulse-hit {
+            fill: rgba(255, 255, 255, 0.42) !important;
+            stroke: #ffffff !important;
+            stroke-width: 2.2px !important;
+            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.9)) !important;
+            transform: scale(1.03);
         }
 
+        /* ✨ 内周セクター：半透明＋コードカラー枠線 */
         path.inner-quality-sector {
-            stroke: #080a0f;
-            stroke-width: 2px;
-            transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s;
+            transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        filter 0.4s ease;
             pointer-events: none;
+        }
+        path.inner-quality-sector.pulse-hit {
+            filter: brightness(1.6) drop-shadow(0 0 12px rgba(255, 255, 255, 0.6)) !important;
         }
         
         text.note-label {
-            font-weight: 500;
+            font-weight: 400;
             font-size: 15px;
-            fill: #ffffff;
+            fill: rgba(255, 255, 255, 0.85);
             pointer-events: none;
-            transition: opacity 0.4s, fill 0.4s;
+            transition: opacity 0.4s, fill 0.4s, font-weight 0.3s, filter 0.3s;
             letter-spacing: -0.5px;
         }
-        text.quality-label {
-            font-size: 9px;
+        text.note-label.root-label {
             font-weight: 600;
-            fill: rgba(255, 255, 255, 0.8);
+            fill: #ffffff;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+        }
+
+        text.quality-label {
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.4s;
+            transition: opacity 0.4s, fill 0.4s;
         }
         text.quality-label.show {
-            opacity: 0.8;
+            opacity: 0.95;
         }
 
         .dimmed-text {
-            fill: rgba(255, 255, 255, 0.09) !important;
+            fill: rgba(255, 255, 255, 0.14) !important;
+        }
+
+        /* ✨ 幾何学コンステレーション（星座ポリゴン） */
+        #constellation-polygon {
+            transition: opacity 0.5s ease, stroke 0.5s ease, fill 0.5s ease;
+            pointer-events: none;
+        }
+        circle.constellation-node {
+            transition: r 0.25s cubic-bezier(0.16, 1, 0.3, 1), fill 0.25s ease, filter 0.25s ease;
+            pointer-events: none;
+        }
+        circle.constellation-node.pulse-node {
+            r: 5.5;
+            fill: #ffffff !important;
+            filter: drop-shadow(0 0 8px #ffffff);
+        }
+
+        /* ✨ センター・コアディスプレイ */
+        #center-core {
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+        #center-root-text {
+            font-size: 28px;
+            font-weight: 200;
+            fill: #ffffff;
+            letter-spacing: 1px;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+        }
+        #center-mode-text {
+            font-size: 8.5px;
+            font-weight: 600;
+            fill: rgba(255, 255, 255, 0.65);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
         }
 
         #info {
@@ -298,7 +358,7 @@
         .fade-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            background-color: #080a0f; /* 完全にこのHTMLの背景色にシンクロ */
+            background-color: #080a0f;
             z-index: 10000;
             pointer-events: none;
             opacity: 1;
@@ -373,9 +433,19 @@
 
         let currentSelectedRoot = null; 
         let currentRotationIndex = 0;
+        let activeTimers = []; // 連打時に前のアルペジオタイマーをクリアするための配列
 
         const baseNotePositions = { "C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11 };
         const alphabetList = ["C", "D", "E", "F", "G", "A", "B"];
+
+        function normalizeInternalNote(note) {
+            if (note === "F#") return "Gb";
+            if (note === "C#") return "Db";
+            if (note === "G#") return "Ab";
+            if (note === "D#") return "Eb";
+            if (note === "A#") return "Bb";
+            return note;
+        }
 
         function getRootLetter(rootNote) {
             return rootNote.charAt(0);
@@ -387,11 +457,7 @@
 
             return notesArray.map((internalNote) => {
                 const targetLetter = alphabetList[currentLetterIdx];
-                const internalIdx = chromatic.indexOf(internalNote === "F#" ? "Gb" : 
-                                                    internalNote === "C#" ? "Db" : 
-                                                    internalNote === "G#" ? "Ab" : 
-                                                    internalNote === "D#" ? "Eb" : 
-                                                    internalNote === "A#" ? "Bb" : internalNote);
+                const internalIdx = chromatic.indexOf(normalizeInternalNote(internalNote));
                 const baseIdx = baseNotePositions[targetLetter];
 
                 let diff = internalIdx - baseIdx;
@@ -409,12 +475,33 @@
             });
         }
 
+        // ✨ 視覚パルス発火関数（音と光のシンクロ）
+        function triggerVisualPulse(noteName, duration = 260) {
+            const clean = normalizeInternalNote(noteName);
+            const pOuter = document.getElementById(`path-${clean}`);
+            const pInner = document.getElementById(`quality-path-${clean}`);
+            const node = document.getElementById(`c-node-${clean}`);
+
+            if (pOuter) pOuter.classList.add('pulse-hit');
+            if (pInner) pInner.classList.add('pulse-hit');
+            if (node) node.classList.add('pulse-node');
+
+            setTimeout(() => {
+                if (pOuter) pOuter.classList.remove('pulse-hit');
+                if (pInner) pInner.classList.remove('pulse-hit');
+                if (node) node.classList.remove('pulse-node');
+            }, duration);
+        }
+
         function playNotes(chordNotes) {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             const now = audioCtx.currentTime;
             
-            const cleanNotes = chordNotes.map(n => n === "F#" ? "Gb" : n === "C#" ? "Db" : n === "G#" ? "Ab" : n === "D#" ? "Eb" : n === "A#" ? "Bb" : n);
+            const cleanNotes = chordNotes.map(normalizeInternalNote);
             const rootFreq = noteFreqs[cleanNotes[0]];
+
+            // コード構成音4つをホイール上で同時に発光させる
+            cleanNotes.forEach(n => triggerVisualPulse(n, 550));
 
             const masterGain = audioCtx.createGain();
             masterGain.gain.setValueAtTime(0.25, now);
@@ -458,9 +545,12 @@
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             const playTime = audioCtx.currentTime;
             
-            const cleanNote = noteName === "F#" ? "Gb" : noteName === "C#" ? "Db" : noteName === "G#" ? "Ab" : noteName === "D#" ? "Eb" : noteName === "A#" ? "Bb" : noteName;
-            const cleanRoot = referenceRoot === "F#" ? "Gb" : referenceRoot === "C#" ? "Db" : referenceRoot === "G#" ? "Ab" : referenceRoot === "D#" ? "Eb" : referenceRoot === "A#" ? "Bb" : referenceRoot;
+            const cleanNote = normalizeInternalNote(noteName);
+            const cleanRoot = normalizeInternalNote(referenceRoot);
             
+            // 発音と同時に視覚パルスを発火
+            triggerVisualPulse(cleanNote, isLast ? 450 : 220);
+
             let freq = noteFreqs[cleanNote];
 
             if (index > 0 && freq < noteFreqs[cleanRoot]) freq *= 2;
@@ -468,7 +558,7 @@
 
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            const filter = document.createElement('div') ? audioCtx.createBiquadFilter() : null;
+            const filter = audioCtx.createBiquadFilter();
 
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(freq, playTime);
@@ -492,7 +582,7 @@
         }
 
         function getChordQuality(root, third, fifth, seventh) {
-            const toIdx = (n) => chromatic.indexOf(n === "F#" ? "Gb" : n === "C#" ? "Db" : n === "G#" ? "Ab" : n === "D#" ? "Eb" : n === "A#" ? "Bb" : n);
+            const toIdx = (n) => chromatic.indexOf(normalizeInternalNote(n));
             const rIdx = toIdx(root);
             const t3 = (toIdx(third) - rIdx + 12) % 12;
             const t5 = (toIdx(fifth) - rIdx + 12) % 12;
@@ -516,16 +606,16 @@
         }
 
         function getChordColor(quality) {
-            if (quality.includes("#5") || quality.includes("aug")) return "#d97706"; 
-            if (quality === "M7")       return "#dc2626";      
+            if (quality.includes("#5") || quality.includes("aug")) return "#f59e0b"; 
+            if (quality === "M7")       return "#ef4444";      
             if (quality === "7")        return "#eab308"; 
             if (quality === "7♭5")      return "#eab308"; 
-            if (quality === "M7♭5")     return "#dc2626";      
-            if (quality === "m7")       return "#2563eb";      
-            if (quality.includes("(M7)")) return "#7c3aed";    
-            if (quality.includes("♭5")) return "#16a34a";      
-            if (quality.includes("dim7")) return "#580242";    
-            return "#4b5563";
+            if (quality === "M7♭5")     return "#ef4444";      
+            if (quality === "m7")       return "#3b82f6";      
+            if (quality.includes("(M7)")) return "#8b5cf6";    
+            if (quality.includes("♭5")) return "#22c55e";      
+            if (quality.includes("dim7")) return "#ec4899";    
+            return "#6b7280";
         }
 
         const svg = document.getElementById('circle');
@@ -535,53 +625,81 @@
         const modesArea = document.getElementById('modes-area');
         const chordArea = document.getElementById('chord-area');
 
+        // 幾何学レイヤーのグループ（セクターの上、テキストの下または中央エリアに配置）
+        const wheelAngles = {}; // 各音の角度(ラジアン)を保存
+
         circleOfFifths.forEach((displayNote, i) => {
             const internalNote = displayToInternal[displayNote];
 
-            const angleStart = (i * 30 - 15) - 90;
-            const angleEnd = (i * 30 + 15) - 90;
+            const gap = 0.8;
+            const angleStart = (i * 30 - 15 + gap) - 90;
+            const angleEnd = (i * 30 + 15 - gap) - 90;
             const radStart = (angleStart * Math.PI) / 180;
             const radEnd = (angleEnd * Math.PI) / 180;
 
+            const centerAngle = (i * 30) - 90;
+            const centerRad = (centerAngle * Math.PI) / 180;
+            wheelAngles[internalNote] = { index: i, rad: centerRad, hue: (160 + i * 30) % 360 };
+
             const hue = (160 + i * 30) % 360;
             
+            // 外周パス
             const x1_out = 200 * Math.cos(radStart); const y1_out = 200 * Math.sin(radStart);
             const x2_out = 200 * Math.cos(radEnd);   const y2_out = 200 * Math.sin(radEnd);
-            const x1_mid = 140 * Math.cos(radEnd);   const y1_mid = 140 * Math.sin(radEnd);
-            const x2_mid = 140 * Math.cos(radStart); const y2_mid = 140 * Math.sin(radStart);
-            const dOuter = `M ${x1_out} ${y1_out} A 200 200 0 0 1 ${x2_out} ${y2_out} L ${x1_mid} ${y1_mid} A 140 140 0 0 0 ${x2_mid} ${y2_mid} Z`;
+            const x1_mid = 142 * Math.cos(radEnd);   const y1_mid = 142 * Math.sin(radEnd);
+            const x2_mid = 142 * Math.cos(radStart); const y2_mid = 142 * Math.sin(radStart);
+            const dOuter = `M ${x1_out} ${y1_out} A 200 200 0 0 1 ${x2_out} ${y2_out} L ${x1_mid} ${y1_mid} A 142 142 0 0 0 ${x2_mid} ${y2_mid} Z`;
 
-            const defaultOuterFill = `hsl(${hue}, 18%, 18%)`; 
-            const activeOuterFill = `hsl(${hue}, 55%, 45%)`;  
-            const dimmedOuterFill = `#141923`;                 
+            const defaultOuterFill = `hsla(${hue}, 30%, 50%, 0.06)`;
+            const defaultOuterStroke = `hsla(${hue}, 40%, 70%, 0.15)`;
+            
+            const activeOuterFill = `hsla(${hue}, 70%, 55%, 0.18)`;
+            const activeOuterStroke = `hsla(${hue}, 85%, 68%, 0.85)`;
+            const activeGlowColor = `hsla(${hue}, 85%, 60%, 0.45)`;
+
+            const rootOuterFill = `hsla(${hue}, 80%, 60%, 0.30)`;
+            const rootOuterStroke = `#ffffff`;
+
+            const dimmedOuterFill = `rgba(255, 255, 255, 0.015)`;
+            const dimmedOuterStroke = `rgba(255, 255, 255, 0.04)`;
 
             const pathOuter = document.createElementNS("http://www.w3.org/2000/svg", "path");
             pathOuter.setAttribute("d", dOuter);
             pathOuter.setAttribute("id", `path-${internalNote}`);
             pathOuter.setAttribute("class", "outer-note-sector");
             pathOuter.setAttribute("fill", defaultOuterFill);
+            pathOuter.setAttribute("stroke", defaultOuterStroke);
+            pathOuter.setAttribute("stroke-width", "1.2");
+
             pathOuter.dataset.defaultFill = defaultOuterFill;
+            pathOuter.dataset.defaultStroke = defaultOuterStroke;
             pathOuter.dataset.activeFill = activeOuterFill;
+            pathOuter.dataset.activeStroke = activeOuterStroke;
+            pathOuter.dataset.activeGlow = activeGlowColor;
+            pathOuter.dataset.rootFill = rootOuterFill;
+            pathOuter.dataset.rootStroke = rootOuterStroke;
             pathOuter.dataset.dimmedFill = dimmedOuterFill;
+            pathOuter.dataset.dimmedStroke = dimmedOuterStroke;
             svg.appendChild(pathOuter);
 
-            const x1_mid_in = 135 * Math.cos(radStart); const y1_mid_in = 135 * Math.sin(radStart);
-            const x2_mid_in = 135 * Math.cos(radEnd);   const y2_mid_in = 135 * Math.sin(radEnd);
+            // 内周パス
+            const x1_mid_in = 136 * Math.cos(radStart); const y1_mid_in = 136 * Math.sin(radStart);
+            const x2_mid_in = 136 * Math.cos(radEnd);   const y2_mid_in = 136 * Math.sin(radEnd);
             const x1_in     = 90 * Math.cos(radEnd);    const y1_in     = 90 * Math.sin(radEnd);
             const x2_in     = 90 * Math.cos(radStart);  const y2_in     = 90 * Math.sin(radStart);
-            const dInner = `M ${x1_mid_in} ${y1_mid_in} A 135 135 0 0 1 ${x2_mid_in} ${y2_mid_in} L ${x1_in} ${y1_in} A 90 90 0 0 0 ${x2_in} ${y2_in} Z`;
+            const dInner = `M ${x1_mid_in} ${y1_mid_in} A 136 136 0 0 1 ${x2_mid_in} ${y2_mid_in} L ${x1_in} ${y1_in} A 90 90 0 0 0 ${x2_in} ${y2_in} Z`;
 
             const pathInner = document.createElementNS("http://www.w3.org/2000/svg", "path");
             pathInner.setAttribute("d", dInner);
             pathInner.setAttribute("id", `quality-path-${internalNote}`);
             pathInner.setAttribute("class", "inner-quality-sector");
-            pathInner.setAttribute("fill", "#111520"); 
+            pathInner.setAttribute("fill", "rgba(255, 255, 255, 0.02)"); 
+            pathInner.setAttribute("stroke", "rgba(255, 255, 255, 0.06)");
+            pathInner.setAttribute("stroke-width", "1");
             svg.appendChild(pathInner);
 
-            const textAngle = (i * 30) - 90;
-            const textRad = (textAngle * Math.PI) / 180;
-            const tX = 170 * Math.cos(textRad); const tY = 170 * Math.sin(textRad);
-            
+            // 音名ラベル
+            const tX = 171 * Math.cos(centerRad); const tY = 171 * Math.sin(centerRad);
             const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
             text.setAttribute("x", tX); text.setAttribute("y", tY);
             text.setAttribute("text-anchor", "middle"); text.setAttribute("dominant-baseline", "central");
@@ -591,7 +709,8 @@
             text.textContent = displayNote;
             svg.appendChild(text);
 
-            const qX = 112 * Math.cos(textRad); const qY = 112 * Math.sin(textRad);
+            // クオリティラベル
+            const qX = 113 * Math.cos(centerRad); const qY = 113 * Math.sin(centerRad);
             const qText = document.createElementNS("http://www.w3.org/2000/svg", "text");
             qText.setAttribute("x", qX); qText.setAttribute("y", qY);
             qText.setAttribute("text-anchor", "middle"); qText.setAttribute("dominant-baseline", "central");
@@ -606,6 +725,56 @@
             });
         });
 
+        // ✨ 中央の幾何学コンステレーション＆センター・コアディスプレイ要素を作成
+        const constellationGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        constellationGroup.setAttribute("id", "constellation-layer");
+        svg.appendChild(constellationGroup);
+
+        // ポリゴン（7角形）
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("id", "constellation-polygon");
+        poly.setAttribute("fill", "rgba(255, 255, 255, 0.03)");
+        poly.setAttribute("stroke", "rgba(255, 255, 255, 0.3)");
+        poly.setAttribute("stroke-width", "1.2");
+        poly.setAttribute("opacity", "0");
+        constellationGroup.appendChild(poly);
+
+        // 頂点ノードグループ
+        const nodesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        nodesGroup.setAttribute("id", "constellation-nodes");
+        constellationGroup.appendChild(nodesGroup);
+
+        // 中央のグラス・コアリング
+        const coreCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        coreCircle.setAttribute("id", "center-core");
+        coreCircle.setAttribute("cx", "0");
+        coreCircle.setAttribute("cy", "0");
+        coreCircle.setAttribute("r", "44");
+        coreCircle.setAttribute("fill", "rgba(8, 10, 15, 0.65)");
+        coreCircle.setAttribute("stroke", "rgba(255, 255, 255, 0.08)");
+        coreCircle.setAttribute("stroke-width", "1");
+        constellationGroup.appendChild(coreCircle);
+
+        // 中央のルート音テキスト
+        const centerRootText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        centerRootText.setAttribute("id", "center-root-text");
+        centerRootText.setAttribute("x", "0");
+        centerRootText.setAttribute("y", "-5");
+        centerRootText.setAttribute("text-anchor", "middle");
+        centerRootText.setAttribute("dominant-baseline", "central");
+        centerRootText.setAttribute("opacity", "0");
+        constellationGroup.appendChild(centerRootText);
+
+        // 中央のモード名テキスト
+        const centerModeText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        centerModeText.setAttribute("id", "center-mode-text");
+        centerModeText.setAttribute("x", "0");
+        centerModeText.setAttribute("y", "19");
+        centerModeText.setAttribute("text-anchor", "middle");
+        centerModeText.setAttribute("dominant-baseline", "central");
+        centerModeText.setAttribute("opacity", "0");
+        constellationGroup.appendChild(centerModeText);
+
         enharmonicToggle.addEventListener('click', () => {
             if (currentSelectedRoot && enharmonicPairs[currentSelectedRoot]) {
                 currentSelectedRoot = enharmonicPairs[currentSelectedRoot];
@@ -614,6 +783,10 @@
         });
 
         function renderModalUniverse(modeRotationIndex) {
+            // 再生中のアルペジオタイマーがあればリセット
+            activeTimers.forEach(t => clearTimeout(t));
+            activeTimers = [];
+
             currentRotationIndex = modeRotationIndex;
             const currentParentScale = scaleSelect.value;
             const intervals = scaleIntervals[currentParentScale];
@@ -625,14 +798,8 @@
             const hasEnharmonic = enharmonicPairs[currentSelectedRoot] !== undefined;
             enharmonicToggle.style.display = hasEnharmonic ? 'inline-block' : 'none';
 
-            const cleanRootForIndex = currentSelectedRoot === "F#" ? "Gb" : 
-                                      currentSelectedRoot === "C#" ? "Db" : 
-                                      currentSelectedRoot === "G#" ? "Ab" : 
-                                      currentSelectedRoot === "D#" ? "Eb" : 
-                                      currentSelectedRoot === "A#" ? "Bb" : currentSelectedRoot;
-            
+            const cleanRootForIndex = normalizeInternalNote(currentSelectedRoot);
             let currentChromaticIdx = chromatic.indexOf(cleanRootForIndex);
-            
             const isSharpRoot = currentSelectedRoot.includes("#");
             
             const parentScaleNotes = [currentSelectedRoot];
@@ -653,33 +820,50 @@
             for (let i = 0; i < 7; i++) {
                 modalScaleNotes.push(parentScaleNotes[(i + modeRotationIndex) % 7]);
             }
-            const modalRoot = modalScaleNotes[0];
 
             const parentSmartLabels = calculatePerfectScaleLabels(parentScaleNotes, currentSelectedRoot);
-            
             const modalSmartLabels = [];
             for (let i = 0; i < 7; i++) {
                 modalSmartLabels.push(parentSmartLabels[(i + modeRotationIndex) % 7]);
             }
             const modalRootLabel = modalSmartLabels[0];
 
+            // 一旦すべてのセクターを背景に溶け込ませる
             circleOfFifths.forEach(dn => {
                 const inote = displayToInternal[dn];
                 const pOuter = document.getElementById(`path-${inote}`);
                 const pInner = document.getElementById(`quality-path-${inote}`);
                 const t = document.getElementById(`text-${inote}`);
                 
-                if(pOuter) { pOuter.style.fill = pOuter.dataset.dimmedFill; pOuter.style.filter = "none"; }
-                if(pInner) { pInner.style.filter = "none"; pInner.style.fill = "#11141d"; }
-                if(t) t.classList.add('dimmed-text');
+                if(pOuter) { 
+                    pOuter.style.fill = pOuter.dataset.dimmedFill; 
+                    pOuter.style.stroke = pOuter.dataset.dimmedStroke;
+                    pOuter.style.strokeWidth = "1";
+                    pOuter.style.filter = "none"; 
+                    pOuter.classList.remove('pulse-hit');
+                }
+                if(pInner) { 
+                    pInner.style.fill = "rgba(255, 255, 255, 0.01)"; 
+                    pInner.style.stroke = "rgba(255, 255, 255, 0.03)";
+                    pInner.style.strokeWidth = "1";
+                    pInner.style.filter = "none"; 
+                    pInner.classList.remove('pulse-hit');
+                }
+                if(t) {
+                    t.classList.add('dimmed-text');
+                    t.classList.remove('root-label');
+                }
             });
 
             document.querySelectorAll('.quality-label').forEach(q => {
-                q.classList.remove('show'); q.textContent = "";
+                q.classList.remove('show'); 
+                q.textContent = "";
             });
 
             const diatonicChords = [];
-            
+            const scaleWheelPoints = []; // 幾何学ポリゴン描画用の頂点リスト
+            let rootHue = 200;
+
             for(let deg = 0; deg < 7; deg++) {
                 const r = modalScaleNotes[deg];
                 const t = modalScaleNotes[(deg + 2) % 7];
@@ -687,13 +871,29 @@
                 const s = modalScaleNotes[(deg + 6) % 7];
                 
                 const quality = getChordQuality(r, t, f, s);
+                const chordColor = getChordColor(quality);
                 const displayRoot = modalSmartLabels[deg];
                 diatonicChords.push({ root: r, notes: [r, t, f, s], label: displayRoot + quality, quality: quality });
 
-                const cleanR = r === "F#" ? "Gb" : r === "C#" ? "Db" : r === "G#" ? "Ab" : r === "D#" ? "Eb" : r === "A#" ? "Bb" : r;
+                const cleanR = normalizeInternalNote(r);
+                const wheelInfo = wheelAngles[cleanR];
+                if (deg === 0) rootHue = wheelInfo.hue;
+
+                // 内周のすぐ内側（r=82）にポリゴンの頂点を配置
+                const polyRadius = 82;
+                scaleWheelPoints.push({
+                    note: cleanR,
+                    order: wheelInfo.index,
+                    x: polyRadius * Math.cos(wheelInfo.rad),
+                    y: polyRadius * Math.sin(wheelInfo.rad),
+                    isRoot: deg === 0,
+                    color: chordColor
+                });
+
                 const qElement = document.getElementById(`quality-${cleanR}`);
                 if (qElement) {
                     qElement.textContent = quality; 
+                    qElement.style.fill = chordColor;
                     qElement.classList.add('show');
                 }
 
@@ -702,26 +902,83 @@
                 const targetText = document.getElementById(`text-${cleanR}`);
                 
                 if(targetOuterPath) {
-                    targetOuterPath.style.fill = targetOuterPath.dataset.activeFill;
-                    if(deg === 0) targetOuterPath.style.filter = "drop-shadow(0px 4px 12px rgba(255,255,255,0.25))"; 
+                    if (deg === 0) {
+                        targetOuterPath.style.fill = targetOuterPath.dataset.rootFill;
+                        targetOuterPath.style.stroke = targetOuterPath.dataset.rootStroke;
+                        targetOuterPath.style.strokeWidth = "1.8";
+                        targetOuterPath.style.filter = `drop-shadow(0 0 12px ${targetOuterPath.dataset.activeGlow})`;
+                    } else {
+                        targetOuterPath.style.fill = targetOuterPath.dataset.activeFill;
+                        targetOuterPath.style.stroke = targetOuterPath.dataset.activeStroke;
+                        targetOuterPath.style.strokeWidth = "1.3";
+                        targetOuterPath.style.filter = `drop-shadow(0 0 6px ${targetOuterPath.dataset.activeGlow})`;
+                    }
                 }
                 
                 if(targetInnerPath) {
-                    targetInnerPath.style.fill = getChordColor(quality);
-                    if(deg === 0) targetInnerPath.style.filter = "drop-shadow(0px 4px 12px " + getChordColor(quality) + "44)";
+                    targetInnerPath.style.fill = chordColor + (deg === 0 ? "38" : "1c");
+                    targetInnerPath.style.stroke = chordColor + (deg === 0 ? "cc" : "77");
+                    targetInnerPath.style.strokeWidth = deg === 0 ? "1.5" : "1";
+                    if (deg === 0) {
+                        targetInnerPath.style.filter = `drop-shadow(0 0 8px ${chordColor}66)`;
+                    }
                 }
                 
-                if(targetText) targetText.classList.remove('dimmed-text');
+                if(targetText) {
+                    targetText.classList.remove('dimmed-text');
+                    if (deg === 0) targetText.classList.add('root-label');
+                }
             }
 
-            const arpeggioNotes = [...modalScaleNotes, modalScaleNotes[0]];
-            arpeggioNotes.forEach((noteName, index) => {
-                setTimeout(() => {
-                    playSingleNote(noteName, index, index === 7, arpeggioNotes[0]);
-                }, index * 170);
+            // ✨ 幾何学ポリゴンを時計回り順にソートして描画
+            scaleWheelPoints.sort((a, b) => a.order - b.order);
+            const pointsStr = scaleWheelPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            poly.setAttribute("points", pointsStr);
+            poly.setAttribute("fill", `hsla(${rootHue}, 70%, 55%, 0.08)`);
+            poly.setAttribute("stroke", `hsla(${rootHue}, 85%, 68%, 0.45)`);
+            poly.style.filter = `drop-shadow(0 0 8px hsla(${rootHue}, 85%, 60%, 0.3))`;
+            poly.setAttribute("opacity", "1");
+
+            // 頂点ノードを描画
+            nodesGroup.innerHTML = "";
+            scaleWheelPoints.forEach(p => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("id", `c-node-${p.note}`);
+                circle.setAttribute("class", "constellation-node");
+                circle.setAttribute("cx", p.x.toFixed(1));
+                circle.setAttribute("cy", p.y.toFixed(1));
+                circle.setAttribute("r", p.isRoot ? "4" : "2.5");
+                circle.setAttribute("fill", p.isRoot ? "#ffffff" : `hsla(${rootHue}, 85%, 72%, 0.9)`);
+                if (p.isRoot) {
+                    circle.style.filter = "drop-shadow(0 0 6px #ffffff)";
+                }
+                nodesGroup.appendChild(circle);
             });
 
+            // ✨ センター・コアディスプレイ更新
             const activeModeName = modeNames[currentParentScale][modeRotationIndex];
+            coreCircle.setAttribute("stroke", `hsla(${rootHue}, 75%, 65%, 0.3)`);
+            coreCircle.style.filter = `drop-shadow(0 0 15px hsla(${rootHue}, 75%, 50%, 0.2))`;
+            
+            centerRootText.textContent = modalRootLabel;
+            centerRootText.style.fontSize = modalRootLabel.length > 2 ? "22px" : "28px";
+            centerRootText.setAttribute("opacity", "1");
+
+            // 長いモード名は短縮またはフォントサイズ調整してコアに収める
+            const shortMode = activeModeName.split('/')[0].trim();
+            centerModeText.textContent = shortMode;
+            centerModeText.style.fontSize = shortMode.length > 14 ? "6.8px" : "8px";
+            centerModeText.setAttribute("opacity", "1");
+
+            // アルペジオ再生＆光シンクロ
+            const arpeggioNotes = [...modalScaleNotes, modalScaleNotes[0]];
+            arpeggioNotes.forEach((noteName, index) => {
+                const timerId = setTimeout(() => {
+                    playSingleNote(noteName, index, index === 7, arpeggioNotes[0]);
+                }, index * 170);
+                activeTimers.push(timerId);
+            });
+
             const textScaleSequence = modalSmartLabels.join('  ·  ');
             info.innerHTML = `<span style="font-size:13px; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4);">Current Mode</span><br><span style="font-size:17px; font-weight:300; color:#fff;">${modalRootLabel} ${activeModeName}</span><br><span style="font-size:13px; color:rgba(255, 255, 255, 0.5); font-weight:300; letter-spacing:0.5px;">${textScaleSequence}</span>`;
 
@@ -760,10 +1017,33 @@
             if (currentSelectedRoot) {
                 renderModalUniverse(0);
             } else {
-                document.querySelectorAll('path.outer-note-sector').forEach(p => p.style.fill = p.dataset.defaultFill);
-                document.querySelectorAll('path.inner-quality-sector').forEach(p => p.style.fill = "#111520");
-                document.querySelectorAll('text.note-label').forEach(t => t.classList.remove('dimmed-text'));
+                activeTimers.forEach(t => clearTimeout(t));
+                activeTimers = [];
+
+                document.querySelectorAll('path.outer-note-sector').forEach(p => {
+                    p.style.fill = p.dataset.defaultFill;
+                    p.style.stroke = p.dataset.defaultStroke;
+                    p.style.strokeWidth = "1.2";
+                    p.style.filter = "none";
+                });
+                document.querySelectorAll('path.inner-quality-sector').forEach(p => {
+                    p.style.fill = "rgba(255, 255, 255, 0.02)";
+                    p.style.stroke = "rgba(255, 255, 255, 0.06)";
+                    p.style.strokeWidth = "1";
+                    p.style.filter = "none";
+                });
+                document.querySelectorAll('text.note-label').forEach(t => {
+                    t.classList.remove('dimmed-text', 'root-label');
+                });
                 document.querySelectorAll('.quality-label').forEach(q => { q.classList.remove('show'); q.textContent = ""; });
+                
+                poly.setAttribute("opacity", "0");
+                nodesGroup.innerHTML = "";
+                centerRootText.setAttribute("opacity", "0");
+                centerModeText.setAttribute("opacity", "0");
+                coreCircle.setAttribute("stroke", "rgba(255, 255, 255, 0.08)");
+                coreCircle.style.filter = "none";
+
                 modesArea.innerHTML = ""; chordArea.innerHTML = "";
                 document.getElementById('modes-title').style.display = 'none';
                 document.getElementById('chords-title').style.display = 'none';
