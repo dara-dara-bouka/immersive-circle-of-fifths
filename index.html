@@ -115,7 +115,7 @@
         }
 
         #sound-dropdown .custom-select-trigger {
-            min-width: 170px;
+            min-width: 160px;
             font-size: 13px;
             color: rgba(255, 255, 255, 0.92);
         }
@@ -636,7 +636,7 @@
             </div>
         </div>
 
-        <div class="custom-select" id="sound-dropdown" data-value="0" title="Rust Wasm DSP Sound">
+        <div class="custom-select" id="sound-dropdown" data-value="0" title="Sound Preset">
             <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
                 <span class="custom-select-label">Pale EP</span>
                 <svg class="custom-select-chevron" viewBox="0 0 16 16" fill="currentColor">
@@ -678,11 +678,25 @@
         import initWasm, { render_stereo_audio } from './pkg/circle_synth_dsp.js';
 
         let wasmReady = false;
-        initWasm().then(() => {
-            wasmReady = true;
-        }).catch((err) => {
-            console.warn("Wasm init fallback:", err);
-        });
+        let wasmInitPromise = null;
+
+        function ensureWasmReady() {
+            if (wasmReady) return Promise.resolve(true);
+            if (!wasmInitPromise) {
+                wasmInitPromise = initWasm()
+                    .then(() => {
+                        wasmReady = true;
+                        return true;
+                    })
+                    .catch((err) => {
+                        console.warn("Wasm init fallback:", err);
+                        return false;
+                    });
+            }
+            return wasmInitPromise;
+        }
+
+        ensureWasmReady();
 
         function createCustomDropdown(rootEl) {
             const trigger = rootEl.querySelector('.custom-select-trigger');
@@ -818,7 +832,7 @@
         let analyserNode = null;
         let fftData = null;
 
-        function ensureAudioGraph() {
+        async function ensureAudioGraph() {
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 masterBus = audioCtx.createGain();
@@ -832,8 +846,10 @@
                 masterBus.connect(analyserNode);
                 analyserNode.connect(audioCtx.destination);
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+            if (audioCtx.state !== 'running') {
+                try {
+                    await audioCtx.resume();
+                } catch (_) {}
             }
         }
 
@@ -940,8 +956,10 @@
             }, duration);
         }
 
-        function playStereoWasmBuffer(freqArray, durationSec, gainAmount = 0.65) {
-            ensureAudioGraph();
+        async function playStereoWasmBuffer(freqArray, durationSec, gainAmount = 0.65) {
+            await ensureWasmReady();
+            await ensureAudioGraph();
+
             const sampleRate = audioCtx.sampleRate;
             const preset = parseInt(soundSelect.value, 10) || 0;
             const frames = Math.max(1, Math.floor(sampleRate * durationSec));
@@ -1561,7 +1579,7 @@
                 arpeggioNotes.forEach((noteName, index) => {
                     const timerId = setTimeout(() => {
                         playSingleNote(noteName, index, index === 7, arpeggioNotes[0]);
-                    }, index * 170);
+                    }, index * 210);
                     activeTimers.push(timerId);
                 });
             }
