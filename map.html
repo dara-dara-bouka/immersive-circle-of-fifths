@@ -5,14 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>28 Modes Dynamic Network Map</title>
     <style>
-        /* Define numeric custom properties synchronized with index.html */
-        @property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
-        @property --y1 { syntax: '<percentage>'; inherits: false; initial-value: -10%; }
-        @property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
-        @property --y2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
-        @property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 10%; }
-        @property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
-
         :root {
             --bg-color: #080306; 
             --text-color: #f0f3f8;
@@ -42,22 +34,21 @@
             -webkit-font-smoothing: antialiased;
             position: relative;
             overflow-x: hidden;
-
-            background-image: 
-                radial-gradient(circle at var(--x1) var(--y1), #2b0714 0%, transparent 65%),
-                radial-gradient(circle at var(--x2) var(--y2), #150512 0%, transparent 60%),
-                radial-gradient(circle at var(--x3) var(--y3), #1f0615 0%, transparent 55%);
-            
-            animation: seamlessAurora 20s ease-in-out infinite alternate;
         }
 
-        @keyframes seamlessAurora {
-            0% { --x1: 20%;  --y1: -10%; --x2: 85%;  --y2: 85%; --x3: 10%;  --y3: 50%; }
-            33% { --x1: 75%;  --y1: -20%; --x2: 25%;  --y2: 90%; --x3: 90%;  --y3: 30%; }
-            66% { --x1: 50%;  --y1: 105%; --x2: 15%;  --y2: -15%; --x3: 80%;  --y3: 75%; }
-            100% { --x1: 15%;  --y1: 95%; --x2: 85%;  --y2: -10%; --x3: 35%;  --y3: 15%; }
+        /* Fullscreen WebGL2 GLSL Organic Aurora Canvas */
+        #aurora-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
         }
 
+        /* Subtle Film Grain Overlay */
         body::before {
             content: "";
             position: fixed;
@@ -386,6 +377,8 @@
     </style>
 </head>
 <body>
+    <!-- WebGL2 GLSL Organic Crimson-Plum Aurora Canvas -->
+    <canvas id="aurora-canvas"></canvas>
 
     <div class="fade-overlay" id="fadeOverlay"></div>
 
@@ -468,6 +461,7 @@
 
         let currentLayout = 'grid';
         let activeFocusId = null;
+        let targetFocusEnergy = 0.0;
         const wrapper = document.getElementById("mapWrapper");
         const shield = document.getElementById("mapShield");
 
@@ -521,6 +515,7 @@
         // Focus Highlighting on Hover / Drag
         function updateFocusHighlight(focusId) {
             activeFocusId = focusId;
+            targetFocusEnergy = focusId ? 1.0 : 0.0;
             modesData.forEach(m => {
                 const el = document.getElementById(m.id);
                 if (!el) return;
@@ -782,6 +777,156 @@
             handleResponsiveScale();
             drawEdges();
         });
+
+        /* =====================================================================
+           WebGL2 GLSL Organic Crimson-Plum Aurora Renderer
+           - Preserves map.html's signature deep obsidian (#080306), crimson
+             (#2b0714), and dark plum (#1f0615) palette
+           - Uses organic fBM drift matching index.html's fluid motion
+           ===================================================================== */
+        (function initMapGLSLAurora() {
+            const canvas = document.getElementById('aurora-canvas');
+            const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+            if (!gl) return;
+
+            const vertexShaderSource = `#version 300 es
+                in vec2 a_position;
+                void main() {
+                    gl_Position = vec4(a_position, 0.0, 1.0);
+                }
+            `;
+
+            const fragmentShaderSource = `#version 300 es
+                precision highp float;
+
+                uniform float u_time;
+                uniform vec2 u_resolution;
+                uniform float u_focusEnergy;
+
+                out vec4 fragColor;
+
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                }
+
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    vec2 u = f * f * (3.0 - 2.0 * f);
+                    return mix(
+                        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                        u.y
+                    );
+                }
+
+                // 3-octave organic fractal Brownian motion (fBM)
+                float fbm(vec2 p) {
+                    float v = 0.0;
+                    float a = 0.5;
+                    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+                    for (int i = 0; i < 3; i++) {
+                        v += a * noise(p);
+                        p = rot * p * 2.02 + vec2(1.7, 9.2);
+                        a *= 0.5;
+                    }
+                    return v;
+                }
+
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                    float t = u_time * 0.42;
+
+                    // Organic swaying aurora fields (matching index.html's gentle drift)
+                    float n1 = fbm(uv * 2.1 + vec2(t * 0.18, -t * 0.14));
+                    float n2 = fbm(uv * 2.3 + vec2(-t * 0.16, t * 0.19) + 4.2);
+
+                    float g1 = smoothstep(0.26, 0.88, n1) * smoothstep(0.0, 0.92, (1.0 - uv.x * 0.42) * (0.45 + uv.y * 0.55));
+                    float g2 = smoothstep(0.26, 0.88, n2) * smoothstep(0.0, 0.92, (0.45 + uv.x * 0.55) * (1.0 - uv.y * 0.42));
+
+                    // Original map.html color palette (#080306, #240510 / #2b0714, #17050f / #1f0615)
+                    vec3 baseBg      = vec3(0.031, 0.012, 0.024); // #080306
+                    vec3 deepCrimson = vec3(0.175, 0.028, 0.082); // #2b0714
+                    vec3 darkPlum    = vec3(0.125, 0.024, 0.086); // #1f0615
+
+                    float diagGrad = smoothstep(0.12, 0.88, uv.x * 0.55 + (1.0 - uv.y) * 0.45);
+                    float breath = 1.0 + u_focusEnergy * 0.28;
+
+                    vec3 gradBridge = mix(deepCrimson, darkPlum, diagGrad) * (0.28 + u_focusEnergy * 0.10);
+
+                    vec3 col = baseBg + gradBridge;
+                    col += deepCrimson * g1 * breath * 0.92;
+                    col += darkPlum * g2 * (0.95 + u_focusEnergy * 0.24);
+
+                    fragColor = vec4(col, 1.0);
+                }
+            `;
+
+            function createShader(type, source) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    console.warn("Shader compile warning:", gl.getShaderInfoLog(shader));
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+
+            const vs = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+            const fs = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+            if (!vs || !fs) return;
+
+            const program = gl.createProgram();
+            gl.attachShader(program, vs);
+            gl.attachShader(program, fs);
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
+            const posBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                -1, -1,  1, -1, -1,  1,
+                -1,  1,  1, -1,  1,  1
+            ]), gl.STATIC_DRAW);
+
+            const posLoc = gl.getAttribLocation(program, "a_position");
+            const timeLoc = gl.getUniformLocation(program, "u_time");
+            const resLoc = gl.getUniformLocation(program, "u_resolution");
+            const focusEnergyLoc = gl.getUniformLocation(program, "u_focusEnergy");
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            let smoothFocusEnergy = 0.0;
+            const startTime = performance.now();
+
+            function renderFrame(now) {
+                const elapsed = (now - startTime) * 0.001;
+                smoothFocusEnergy += (targetFocusEnergy - smoothFocusEnergy) * 0.06;
+
+                gl.useProgram(program);
+                gl.enableVertexAttribArray(posLoc);
+                gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+                gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+                gl.uniform1f(timeLoc, elapsed);
+                gl.uniform2f(resLoc, canvas.width, canvas.height);
+                gl.uniform1f(focusEnergyLoc, smoothFocusEnergy);
+
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                requestAnimationFrame(renderFrame);
+            }
+
+            requestAnimationFrame(renderFrame);
+        })();
 
         /* Page Fade-In & Fade-Out Transition */
         window.addEventListener('DOMContentLoaded', () => {
