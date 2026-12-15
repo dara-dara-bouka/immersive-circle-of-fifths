@@ -13,15 +13,7 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
-        /* Define numeric custom properties for smooth radial gradient animation */
-        @property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
-        @property --y1 { syntax: '<percentage>'; inherits: false; initial-value: -10%; }
-        @property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
-        @property --y2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
-        @property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 10%; }
-        @property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
-
-        /* Modern Minimal Premium Theme: Seamless Ambient Aurora */
+        /* Modern Minimal Premium Theme: Base Layer for GLSL Organic Ambient Aurora */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #080a0f;
@@ -37,22 +29,21 @@
             -webkit-font-smoothing: antialiased;
             position: relative;
             overflow-x: hidden;
-            
-            background-image: 
-                radial-gradient(circle at var(--x1) var(--y1), #1c264f 0%, transparent 65%),
-                radial-gradient(circle at var(--x2) var(--y2), #060b1c 0%, transparent 60%),
-                radial-gradient(circle at var(--x3) var(--y3), #1c153d 0%, transparent 55%);
-            
-            animation: seamlessAurora 18s ease-in-out infinite alternate;
         }
 
-        @keyframes seamlessAurora {
-            0% { --x1: 20%; --y1: -10%; --x2: 85%; --y2: 85%; --x3: 10%; --y3: 50%; }
-            33% { --x1: 75%; --y1: -20%; --x2: 25%; --y2: 90%; --x3: 90%; --y3: 30%; }
-            66% { --x1: 50%; --y1: 105%; --x2: 15%; --y2: -15%; --x3: 80%; --y3: 75%; }
-            100% { --x1: 15%; --y1: 95%; --x2: 85%; --y2: -10%; --x3: 35%; --y3: 15%; }
+        /* Fullscreen WebGL2 GLSL Organic Aurora Canvas */
+        #aurora-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
         }
 
+        /* Subtle Film Grain Overlay */
         body::before {
             content: "";
             position: fixed;
@@ -75,7 +66,7 @@
             font-size: 26px;
             text-align: center;
             opacity: 0.95;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            text-shadow: 0 4px 15px rgba(0,0,0,0.75);
         }
         
         .controls {
@@ -83,11 +74,11 @@
             display: flex;
             gap: 12px;
             align-items: center;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(8, 10, 15, 0.5);
             padding: 8px 16px;
             border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
@@ -97,9 +88,9 @@
             font-size: 14px;
             font-family: inherit;
             font-weight: 400;
-            background-color: rgba(8, 10, 15, 0.75);
+            background-color: rgba(8, 10, 15, 0.85);
             color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 20px;
             cursor: pointer;
             outline: none;
@@ -113,7 +104,7 @@
         }
         select:focus, select:hover { 
             border-color: rgba(255, 255, 255, 0.25);
-            background-color: rgba(8, 10, 15, 0.9);
+            background-color: rgba(8, 10, 15, 0.95);
         }
 
         button.toggle-enharmonic {
@@ -122,8 +113,8 @@
             font-family: inherit;
             font-weight: 500;
             background-color: rgba(255, 255, 255, 0.06);
-            color: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 20px;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -132,7 +123,7 @@
         button.toggle-enharmonic:hover {
             border-color: rgba(255, 255, 255, 0.35);
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.12);
+            background-color: rgba(255, 255, 255, 0.14);
         }
 
         svg { 
@@ -175,10 +166,11 @@
         text.note-label {
             font-weight: 400;
             font-size: 15px;
-            fill: rgba(255, 255, 255, 0.85);
+            fill: rgba(255, 255, 255, 0.88);
             pointer-events: none;
             transition: opacity 0.4s, fill 0.4s, font-weight 0.3s, filter 0.3s;
             letter-spacing: -0.5px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
         }
         text.note-label.root-label {
             font-weight: 600;
@@ -199,7 +191,7 @@
         }
 
         .dimmed-text {
-            fill: rgba(255, 255, 255, 0.14) !important;
+            fill: rgba(255, 255, 255, 0.16) !important;
         }
 
         /* Geometric Constellation Polygon */
@@ -229,7 +221,7 @@
             letter-spacing: 1px;
             pointer-events: none;
             transition: opacity 0.4s ease;
-            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.85));
         }
         #center-mode-text {
             font-size: 8.5px;
@@ -243,26 +235,27 @@
 
         #info {
             font-size: 15px;
-            color: rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.65);
             text-align: center;
             min-height: 55px;
             line-height: 1.6;
             width: 100%;
             max-width: 560px;
-            background: rgba(255, 255, 255, 0.015);
+            background: rgba(8, 10, 15, 0.48);
             padding: 14px 20px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             box-sizing: border-box;
             letter-spacing: 0.2px;
-            backdrop-filter: blur(6px);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         .section-title {
             font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: rgba(255, 255, 255, 0.35);
+            color: rgba(255, 255, 255, 0.4);
             margin: 26px 0 10px 0;
             font-weight: 600;
         }
@@ -281,18 +274,19 @@
             font-size: 13px;
             font-family: inherit;
             font-weight: 400;
-            background-color: rgba(255, 255, 255, 0.02);
-            color: rgba(255, 255, 255, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: rgba(8, 10, 15, 0.48);
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             text-align: center;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
         button:hover {
-            background-color: rgba(255, 255, 255, 0.07);
-            border-color: rgba(255, 255, 255, 0.18);
+            background-color: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.2);
             color: #ffffff;
         }
         button:active {
@@ -304,33 +298,33 @@
             border-color: #ffffff;
             color: #080a0f;
             font-weight: 500;
-            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.14);
         }
         button.active-mode-btn:hover {
             background-color: #ffffff;
             color: #080a0f;
-            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.24);
         }
 
         button.chord-btn {
             min-width: 75px;
             line-height: 1.4;
-            background-color: rgba(255, 255, 255, 0.01);
+            background-color: rgba(8, 10, 15, 0.48);
             border-width: 1px;
             border-style: solid;
         }
         button.chord-btn:hover {
-            background-color: rgba(255, 255, 255, 0.04);
+            background-color: rgba(255, 255, 255, 0.06);
             border-color: var(--chord-glow, rgba(255,255,255,0.4)) !important;
-            box-shadow: 0 0 12px var(--chord-glow, rgba(255,255,255,0.1));
+            box-shadow: 0 0 12px var(--chord-glow, rgba(255,255,255,0.12));
         }
 
         /* Chord Progression Builder & Presets */
         .progression-panel {
             width: 100%;
             max-width: 620px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(8, 10, 15, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 16px;
             padding: 16px 18px;
             box-sizing: border-box;
@@ -339,7 +333,7 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
         }
 
         .preset-row {
@@ -354,13 +348,13 @@
             font-size: 11px;
             border-radius: 20px;
             background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: rgba(255, 255, 255, 0.78);
             letter-spacing: 0.3px;
         }
         .preset-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.32);
             color: #ffffff;
         }
 
@@ -374,8 +368,8 @@
             position: relative;
             height: 62px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.015);
-            border: 1px dashed rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -386,24 +380,24 @@
         }
         .prog-slot.filled {
             border-style: solid;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(8, 10, 15, 0.55);
             border-color: var(--slot-color, rgba(255, 255, 255, 0.3));
             box-shadow: inset 0 0 12px var(--slot-tint, transparent);
         }
         .prog-slot.filled:hover {
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.08);
             transform: translateY(-1px);
         }
         .prog-slot.selected-target {
             border-color: rgba(255, 255, 255, 0.65);
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
         }
         .prog-slot.is-playing {
             transform: scale(1.04);
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.15);
             border-color: #ffffff !important;
-            box-shadow: 0 0 18px var(--slot-color, rgba(255, 255, 255, 0.6)),
-                        inset 0 0 15px var(--slot-tint, rgba(255, 255, 255, 0.2));
+            box-shadow: 0 0 18px var(--slot-color, rgba(255, 255, 255, 0.65)),
+                        inset 0 0 15px var(--slot-tint, rgba(255, 255, 255, 0.22));
         }
 
         .slot-bar-num {
@@ -411,7 +405,7 @@
             top: 5px;
             left: 8px;
             font-size: 9px;
-            color: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.32);
             font-weight: 600;
         }
 
@@ -420,7 +414,7 @@
             top: 4px;
             right: 6px;
             font-size: 11px;
-            color: rgba(255, 255, 255, 0.35);
+            color: rgba(255, 255, 255, 0.38);
             line-height: 1;
             padding: 2px 4px;
             border-radius: 4px;
@@ -428,7 +422,7 @@
         }
         .slot-remove:hover {
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.16);
         }
 
         .prog-controls {
@@ -447,25 +441,25 @@
             background: rgba(255, 255, 255, 0.9);
             color: #080a0f;
             border: 1px solid #ffffff;
-            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.16);
         }
         .play-prog-btn:hover {
             background: #ffffff;
             color: #080a0f;
-            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.32);
         }
         .play-prog-btn.playing {
-            background: rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.22);
             color: #fca5a5;
-            border-color: rgba(239, 68, 68, 0.6);
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.65);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.32);
         }
 
         .clear-prog-btn {
             padding: 7px 14px;
             font-size: 11px;
             border-radius: 20px;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.55);
         }
 
         /* Premium Navigation Button */
@@ -474,15 +468,15 @@
             top: 20px;
             right: 20px;
             z-index: 9999;
-            color: rgba(255, 255, 255, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             padding: 8px 16px;
             border-radius: 20px;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(8, 10, 15, 0.5);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             letter-spacing: 1px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
             font-size: 11px;
@@ -491,9 +485,9 @@
         }
         .nav-btn:hover {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.24);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.45);
         }
 
         /* Page Transition Fade Curtain */
@@ -509,6 +503,9 @@
     </style>
 </head>
 <body>
+    <!-- WebGL2 GLSL Organic Ambient Aurora Canvas -->
+    <canvas id="aurora-canvas"></canvas>
+
     <div class="fade-overlay" id="fadeOverlay"></div>
 
     <button onclick="navigateWithFade('map.html')" class="nav-btn">➔ VIEW NETWORK MAP</button>
@@ -570,6 +567,13 @@
             "harmonic-major": [2, 2, 1, 2, 1, 3, 1]
         };
 
+        const scaleTypeIndexMap = {
+            "major": 0,
+            "melodic-minor": 1,
+            "harmonic-minor": 2,
+            "harmonic-major": 3
+        };
+
         const modeNames = {
             "major": ["Ionian", "Dorian", "Phrygian", "Lydian", "Mixolydian", "Aeolian", "Locrian"],
             "melodic-minor": ["Melodic Minor", "Dorian ♭2", "Lydian Augmented", "Lydian Dominant", "Mixolydian ♭6", "Locrian ♮2", "Altered / Super Locrian"],
@@ -579,7 +583,6 @@
 
         // 12 Chord Progression Presets across Pop, Jazz, and Modal styles (0-indexed scale degrees)
         const progressionPresets = [
-            // Pop & Classic Standards
             { name: "II – V – I – VI", degrees: [1, 4, 0, 5] },
             { name: "Royal Road (IV–V–III–VI)", degrees: [3, 4, 2, 5] },
             { name: "Pop Canon (I–V–VI–IV)", degrees: [0, 4, 5, 3] },
@@ -587,18 +590,38 @@
             { name: "Komuro (VI–IV–V–I)", degrees: [5, 3, 4, 0] },
             { name: "50s Doo-Wop (I–VI–IV–V)", degrees: [0, 5, 3, 4] },
             { name: "Descending (I–VII–VI–V)", degrees: [0, 6, 5, 4] },
-
-            // Jazz & Turnarounds
             { name: "Jazz II–V–I–IV", degrees: [1, 4, 0, 3] },
             { name: "Turnaround (III–VI–II–V)", degrees: [2, 5, 1, 4] },
             { name: "Deceptive (II–V–III–VI)", degrees: [1, 4, 2, 5] },
-
-            // Modal & Floating
             { name: "Modal Shuttle (I–II–I–II)", degrees: [0, 1, 0, 1] },
             { name: "Cadence (VI–VII–I–I)", degrees: [5, 6, 0, 0] }
         ];
 
+        // Shared Web Audio Context & Analyser for GLSL Aurora Reactivity
         let audioCtx = null;
+        let masterBus = null;
+        let analyserNode = null;
+        let fftData = null;
+
+        function ensureAudioGraph() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterBus = audioCtx.createGain();
+                masterBus.gain.setValueAtTime(0.85, audioCtx.currentTime);
+
+                analyserNode = audioCtx.createAnalyser();
+                analyserNode.fftSize = 256;
+                analyserNode.smoothingTimeConstant = 0.85;
+                fftData = new Uint8Array(analyserNode.frequencyBinCount);
+
+                masterBus.connect(analyserNode);
+                analyserNode.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
         const noteFreqs = {
             "C": 261.63, "Db": 277.18, "D": 293.66, "Eb": 311.13, "E": 329.63, "F": 349.23,
             "Gb": 369.99, "G": 392.00, "Ab": 415.30, "A": 440.00, "Bb": 466.16, "B": 493.88,
@@ -608,6 +631,38 @@
         let currentSelectedRoot = null; 
         let currentRotationIndex = 0;
         let activeTimers = [];
+
+        // GLSL Aurora Color History State:
+        // Starts with original Indigo (#1c264f) & Deep Purple (#1c153d),
+        // then shifts so each selection forms a gradient between [Previous Color] and [Current Color].
+        const INIT_INDIGO = [0.125, 0.175, 0.380];
+        const INIT_PURPLE = [0.135, 0.095, 0.300];
+
+        let targetPrevRGB = [...INIT_INDIGO];
+        let currentPrevRGB = [...INIT_INDIGO];
+        let targetCurrRGB = [...INIT_PURPLE];
+        let currentCurrRGB = [...INIT_PURPLE];
+        let activeModalNote = null;
+
+        let targetScaleType = 0.0; // 0: Major, 1: Melodic Minor, 2: Harmonic Minor, 3: Harmonic Major
+        let currentScaleType = 0.0;
+
+        function hslToRgbNormalized(hDeg, sPct, lPct) {
+            const h = ((hDeg % 360) + 360) % 360;
+            const s = sPct / 100;
+            const l = lPct / 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; b = 0; }
+            else if (h < 120) { r = x; g = c; b = 0; }
+            else if (h < 180) { r = 0; g = c; b = x; }
+            else if (h < 240) { r = 0; g = x; b = c; }
+            else if (h < 300) { r = x; g = 0; b = c; }
+            else { r = c; g = 0; b = x; }
+            return [r + m, g + m, b + m];
+        }
 
         // Progression Builder State
         let currentDiatonicChords = [];
@@ -675,7 +730,7 @@
         }
 
         function playNotes(chordNotes, durationSec = 1.8) {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            ensureAudioGraph();
             const now = audioCtx.currentTime;
             
             const cleanNotes = chordNotes.map(normalizeInternalNote);
@@ -683,9 +738,9 @@
 
             cleanNotes.forEach(n => triggerVisualPulse(n, Math.min(durationSec * 450, 750)));
 
-            const masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(0.25, now);
-            masterGain.connect(audioCtx.destination);
+            const chordGain = audioCtx.createGain();
+            chordGain.gain.setValueAtTime(0.28, now);
+            chordGain.connect(masterBus);
 
             cleanNotes.forEach((noteName, index) => {
                 let freq = noteFreqs[noteName];
@@ -708,12 +763,12 @@
                     filter.Q.setValueAtTime(1, now);
 
                     gain.gain.setValueAtTime(0, now);
-                    gain.gain.linearRampToValueAtTime(0.1, now + 0.08);
+                    gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
                     
                     osc.connect(filter);
                     filter.connect(gain);
-                    gain.connect(masterGain);
+                    gain.connect(chordGain);
                     
                     osc.start(now);
                     osc.stop(now + durationSec);
@@ -722,7 +777,7 @@
         }
 
         function playSingleNote(noteName, index, isLast, referenceRoot) {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            ensureAudioGraph();
             const playTime = audioCtx.currentTime;
             
             const cleanNote = normalizeInternalNote(noteName);
@@ -746,7 +801,7 @@
             filter.frequency.setValueAtTime(1500, playTime);
 
             const duration = isLast ? 1.4 : 0.7;
-            const volume = isLast ? 0.09 : 0.07;
+            const volume = isLast ? 0.11 : 0.085;
 
             gain.gain.setValueAtTime(0, playTime);
             gain.gain.linearRampToValueAtTime(volume, playTime + 0.04);
@@ -754,7 +809,7 @@
 
             osc.connect(filter);
             filter.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(masterBus);
 
             osc.start(playTime);
             osc.stop(playTime + duration);
@@ -1114,6 +1169,7 @@
 
             currentRotationIndex = modeRotationIndex;
             const currentParentScale = scaleSelect.value;
+            targetScaleType = scaleTypeIndexMap[currentParentScale] ?? 0;
             const intervals = scaleIntervals[currentParentScale];
             
             info.style.color = "#ffffff";
@@ -1203,7 +1259,16 @@
 
                 const cleanR = normalizeInternalNote(r);
                 const wheelInfo = wheelAngles[cleanR];
-                if (deg === 0) rootHue = wheelInfo.hue;
+                if (deg === 0) {
+                    rootHue = wheelInfo.hue;
+                    // Shift color history: previously active color becomes targetPrevRGB,
+                    // newly selected root color becomes targetCurrRGB.
+                    if (activeModalNote !== cleanR) {
+                        targetPrevRGB = [...targetCurrRGB];
+                        targetCurrRGB = hslToRgbNormalized(rootHue, 82, 34);
+                        activeModalNote = cleanR;
+                    }
+                }
 
                 const polyRadius = 82;
                 scaleWheelPoints.push({
@@ -1342,12 +1407,18 @@
         }
 
         scaleSelect.addEventListener('change', () => {
+            const val = scaleSelect.value;
+            targetScaleType = scaleTypeIndexMap[val] ?? 0;
+
             if (currentSelectedRoot) {
                 renderModalUniverse(0, true);
             } else {
                 stopProgressionLoop();
                 activeTimers.forEach(t => clearTimeout(t));
                 activeTimers = [];
+                targetPrevRGB = [...INIT_INDIGO];
+                targetCurrRGB = [...INIT_PURPLE];
+                activeModalNote = null;
 
                 document.querySelectorAll('path.outer-note-sector').forEach(p => {
                     p.style.fill = p.dataset.defaultFill;
@@ -1379,13 +1450,259 @@
                 document.getElementById('prog-title').style.display = 'none';
                 document.getElementById('prog-panel').style.display = 'none';
                 enharmonicToggle.style.display = 'none';
-                info.style.color = "rgba(255, 255, 255, 0.6)";
+                info.style.color = "rgba(255, 255, 255, 0.65)";
                 info.textContent = "Select a Parent Scale, then click a note on the wheel to begin.";
                 currentSelectedRoot = null;
             }
         });
 
         initProgressionPresets();
+
+        /* =====================================================================
+           WebGL2 GLSL Organic Ambient Aurora Renderer
+           - Gradient smoothly links [Previously Selected Color] -> [Current Color]
+           - Deep obsidian darkness (#080a0f) preserved across all scales
+           - Purely organic noise-driven motion (no geometric spirals or grids)
+           ===================================================================== */
+        (function initGLSLAurora() {
+            const canvas = document.getElementById('aurora-canvas');
+            const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+            if (!gl) return;
+
+            const vertexShaderSource = `#version 300 es
+                in vec2 a_position;
+                void main() {
+                    gl_Position = vec4(a_position, 0.0, 1.0);
+                }
+            `;
+
+            const fragmentShaderSource = `#version 300 es
+                precision highp float;
+
+                uniform float u_time;
+                uniform vec2 u_resolution;
+                uniform float u_lowEnergy;
+                uniform float u_highEnergy;
+                uniform vec3 u_prevColor;
+                uniform vec3 u_currColor;
+                uniform float u_scaleType; // 0: Major, 1: Melodic Minor, 2: Harmonic Minor, 3: Harmonic Major
+
+                out vec4 fragColor;
+
+                // Smooth organic value noise
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                }
+
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    vec2 u = f * f * (3.0 - 2.0 * f);
+                    return mix(
+                        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                        u.y
+                    );
+                }
+
+                // 3-octave organic fractal Brownian motion (fBM)
+                float fbm(vec2 p) {
+                    float v = 0.0;
+                    float a = 0.5;
+                    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+                    for (int i = 0; i < 3; i++) {
+                        v += a * noise(p);
+                        p = rot * p * 2.02 + vec2(1.7, 9.2);
+                        a *= 0.5;
+                    }
+                    return v;
+                }
+
+                // 0. Major Scale: Broad, calm atmospheric drift
+                vec2 fieldMajor(vec2 uv, float t) {
+                    float n1 = fbm(uv * 2.1 + vec2(t * 0.18, -t * 0.14));
+                    float n2 = fbm(uv * 2.3 + vec2(-t * 0.16, t * 0.19) + 4.2);
+                    float g1 = smoothstep(0.28, 0.88, n1) * smoothstep(0.0, 0.9, (1.0 - uv.x * 0.45) * (0.45 + uv.y * 0.55));
+                    float g2 = smoothstep(0.28, 0.88, n2) * smoothstep(0.0, 0.9, (0.45 + uv.x * 0.55) * (1.0 - uv.y * 0.45));
+                    return vec2(g1, g2);
+                }
+
+                // 1. Melodic Minor: Organic vertical silk veil / soft drapery
+                vec2 fieldMelodic(vec2 uv, float t) {
+                    float warp = fbm(vec2(uv.x * 2.5, uv.y * 1.4 - t * 0.25));
+                    float veil1 = fbm(vec2(uv.x * 4.8 + warp * 1.6, uv.y * 0.9 - t * 0.22));
+                    float veil2 = fbm(vec2(uv.x * 4.2 - warp * 1.5 + 3.1, uv.y * 1.1 + t * 0.18));
+                    float g1 = smoothstep(0.32, 0.85, veil1) * smoothstep(0.05, 0.95, 1.0 - uv.x * 0.5);
+                    float g2 = smoothstep(0.32, 0.85, veil2) * smoothstep(0.05, 0.95, 0.5 + uv.x * 0.5);
+                    return vec2(g1, g2);
+                }
+
+                // 2. Harmonic Minor: Organic smoke / ink curl in water (non-geometric domain warping)
+                vec2 fieldHarmonicMinor(vec2 uv, float t) {
+                    vec2 q = vec2(
+                        fbm(uv * 2.4 + vec2(0.0, t * 0.2)),
+                        fbm(uv * 2.4 + vec2(5.2, -t * 0.18))
+                    );
+                    float smoke1 = fbm(uv * 2.8 + 1.8 * q + vec2(t * 0.15, 0.0));
+                    float smoke2 = fbm(uv * 2.6 + 1.8 * q + vec2(-t * 0.14, 2.7));
+                    float g1 = smoothstep(0.34, 0.86, smoke1) * smoothstep(0.0, 0.95, uv.y * 0.6 + (1.0 - uv.x) * 0.4);
+                    float g2 = smoothstep(0.34, 0.86, smoke2) * smoothstep(0.0, 0.95, (1.0 - uv.y) * 0.6 + uv.x * 0.4);
+                    return vec2(g1, g2);
+                }
+
+                // 3. Harmonic Major: Diffused mist bloom / cloud-break luminescence
+                vec2 fieldHarmonicMajor(vec2 uv, float t) {
+                    float mist1 = fbm(uv * 3.4 + vec2(t * 0.22, t * 0.16));
+                    float detail1 = fbm(uv * 6.2 - vec2(t * 0.28, -t * 0.2));
+                    float mist2 = fbm(uv * 3.2 - vec2(t * 0.19, t * 0.21) + 7.4);
+                    float g1 = smoothstep(0.30, 0.84, mist1 * 0.72 + detail1 * 0.28) * smoothstep(0.0, 0.9, 1.0 - uv.x * 0.45);
+                    float g2 = smoothstep(0.30, 0.84, mist2 * 0.72 + detail1 * 0.28) * smoothstep(0.0, 0.9, 0.45 + uv.x * 0.55);
+                    return vec2(g1, g2);
+                }
+
+                vec2 sampleScaleField(vec2 uv, float t, float st) {
+                    vec2 f0 = fieldMajor(uv, t);
+                    vec2 f1 = fieldMelodic(uv, t);
+                    vec2 f2 = fieldHarmonicMinor(uv, t);
+                    vec2 f3 = fieldHarmonicMajor(uv, t);
+
+                    float w0 = clamp(1.0 - abs(st - 0.0), 0.0, 1.0);
+                    float w1 = clamp(1.0 - abs(st - 1.0), 0.0, 1.0);
+                    float w2 = clamp(1.0 - abs(st - 2.0), 0.0, 1.0);
+                    float w3 = clamp(1.0 - abs(st - 3.0), 0.0, 1.0);
+
+                    return f0 * w0 + f1 * w1 + f2 * w2 + f3 * w3;
+                }
+
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                    float audioBoost = u_lowEnergy * 0.50 + u_highEnergy * 0.28;
+                    float t = u_time * 0.45 + u_lowEnergy * 0.25;
+
+                    vec2 field = sampleScaleField(uv, t, u_scaleType);
+                    float g1 = field.x;
+                    float g2 = field.y;
+
+                    // Deep obsidian base (#080a0f) preserved for high contrast across all scales
+                    vec3 baseObsidian = vec3(0.031, 0.039, 0.059);
+
+                    // Diagonal 2-tone gradient bridging [Previously Selected Color] and [Current Color]
+                    float diagGrad = smoothstep(0.12, 0.88, uv.x * 0.55 + (1.0 - uv.y) * 0.45);
+                    vec3 gradBridge = mix(u_prevColor, u_currColor, diagGrad) * (0.26 + audioBoost * 0.16);
+
+                    float breath = 1.0 + audioBoost * 0.45;
+
+                    vec3 col = baseObsidian + gradBridge;
+                    col += u_prevColor * g1 * breath * 0.85;
+                    col += u_currColor * g2 * (0.95 + audioBoost * 0.42);
+
+                    // Gentle center darkening behind the wheel so all 12 notes remain sharp & legible
+                    vec2 centered = (uv - 0.5) * vec2(u_resolution.x / u_resolution.y, 1.0);
+                    float wheelDist = length(centered);
+                    float centerContrast = mix(0.62, 1.0, smoothstep(0.16, 0.62, wheelDist));
+                    col = mix(baseObsidian, col, centerContrast);
+
+                    fragColor = vec4(col, 1.0);
+                }
+            `;
+
+            function createShader(type, source) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    console.warn("Shader compile warning:", gl.getShaderInfoLog(shader));
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+
+            const vs = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+            const fs = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+            if (!vs || !fs) return;
+
+            const program = gl.createProgram();
+            gl.attachShader(program, vs);
+            gl.attachShader(program, fs);
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
+            const posBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                -1, -1,  1, -1, -1,  1,
+                -1,  1,  1, -1,  1,  1
+            ]), gl.STATIC_DRAW);
+
+            const posLoc = gl.getAttribLocation(program, "a_position");
+            const timeLoc = gl.getUniformLocation(program, "u_time");
+            const resLoc = gl.getUniformLocation(program, "u_resolution");
+            const lowEnergyLoc = gl.getUniformLocation(program, "u_lowEnergy");
+            const highEnergyLoc = gl.getUniformLocation(program, "u_highEnergy");
+            const prevColorLoc = gl.getUniformLocation(program, "u_prevColor");
+            const currColorLoc = gl.getUniformLocation(program, "u_currColor");
+            const scaleTypeLoc = gl.getUniformLocation(program, "u_scaleType");
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.floor(window.innerWidth * dpr);
+                canvas.height = Math.floor(window.innerHeight * dpr);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            let smoothLow = 0.0;
+            let smoothHigh = 0.0;
+            const startTime = performance.now();
+
+            function renderFrame(now) {
+                const elapsed = (now - startTime) * 0.001;
+
+                let targetLow = 0.0;
+                let targetHigh = 0.0;
+
+                if (analyserNode && fftData && audioCtx && audioCtx.state === 'running') {
+                    analyserNode.getByteFrequencyData(fftData);
+                    let lowSum = 0;
+                    for (let i = 0; i < 20; i++) lowSum += fftData[i];
+                    targetLow = lowSum / (20 * 255);
+
+                    let highSum = 0;
+                    for (let i = 20; i < 64; i++) highSum += fftData[i];
+                    targetHigh = highSum / (44 * 255);
+                }
+
+                smoothLow += (targetLow - smoothLow) * 0.1;
+                smoothHigh += (targetHigh - smoothHigh) * 0.12;
+
+                // Smooth RGB interpolation for both previous and current colors
+                for (let c = 0; c < 3; c++) {
+                    currentPrevRGB[c] += (targetPrevRGB[c] - currentPrevRGB[c]) * 0.045;
+                    currentCurrRGB[c] += (targetCurrRGB[c] - currentCurrRGB[c]) * 0.045;
+                }
+                currentScaleType += (targetScaleType - currentScaleType) * 0.05;
+
+                gl.useProgram(program);
+                gl.enableVertexAttribArray(posLoc);
+                gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+                gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+                gl.uniform1f(timeLoc, elapsed);
+                gl.uniform2f(resLoc, canvas.width, canvas.height);
+                gl.uniform1f(lowEnergyLoc, smoothLow);
+                gl.uniform1f(highEnergyLoc, smoothHigh);
+                gl.uniform3f(prevColorLoc, currentPrevRGB[0], currentPrevRGB[1], currentPrevRGB[2]);
+                gl.uniform3f(currColorLoc, currentCurrRGB[0], currentCurrRGB[1], currentCurrRGB[2]);
+                gl.uniform1f(scaleTypeLoc, currentScaleType);
+
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                requestAnimationFrame(renderFrame);
+            }
+
+            requestAnimationFrame(renderFrame);
+        })();
 
         /* Page Fade-In & Fade-Out Transition */
         window.addEventListener('DOMContentLoaded', () => {
