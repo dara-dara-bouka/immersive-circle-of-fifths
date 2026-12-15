@@ -13,7 +13,6 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <style>
-        /* Modern Minimal Premium Theme: Base Layer for GLSL Organic Ambient Aurora */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #080a0f;
@@ -31,7 +30,6 @@
             overflow-x: hidden;
         }
 
-        /* Fullscreen WebGL2 GLSL Organic Aurora Canvas */
         #aurora-canvas {
             position: fixed;
             top: 0;
@@ -43,7 +41,6 @@
             display: block;
         }
 
-        /* Subtle Film Grain Overlay */
         body::before {
             content: "";
             position: fixed;
@@ -72,7 +69,9 @@
         .controls {
             margin-bottom: 25px;
             display: flex;
-            gap: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
             align-items: center;
             background: rgba(8, 10, 15, 0.5);
             padding: 8px 16px;
@@ -131,7 +130,6 @@
             overflow: visible;
         }
         
-        /* Outer Sectors: Glassmorphic & Neon Edge */
         path.outer-note-sector {
             cursor: pointer;
             transform-origin: 0px 0px;
@@ -152,7 +150,6 @@
             transform: scale(1.03);
         }
 
-        /* Inner Sectors: Translucent Tint & Chord Quality Stroke */
         path.inner-quality-sector {
             transition: fill 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
                         stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -194,7 +191,6 @@
             fill: rgba(255, 255, 255, 0.16) !important;
         }
 
-        /* Geometric Constellation Polygon */
         #constellation-polygon {
             transition: opacity 0.5s ease, stroke 0.5s ease, fill 0.5s ease;
             pointer-events: none;
@@ -209,7 +205,6 @@
             filter: drop-shadow(0 0 8px #ffffff);
         }
 
-        /* Center Core Display */
         #center-core {
             transition: all 0.5s ease;
             pointer-events: none;
@@ -319,7 +314,6 @@
             box-shadow: 0 0 12px var(--chord-glow, rgba(255,255,255,0.12));
         }
 
-        /* Chord Progression Builder & Presets */
         .progression-panel {
             width: 100%;
             max-width: 620px;
@@ -462,7 +456,6 @@
             color: rgba(255, 255, 255, 0.55);
         }
 
-        /* Premium Navigation Button */
         .nav-btn {
             position: fixed;
             top: 20px;
@@ -490,7 +483,6 @@
             box-shadow: 0 4px 25px rgba(0, 0, 0, 0.45);
         }
 
-        /* Page Transition Fade Curtain */
         .fade-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
@@ -503,7 +495,6 @@
     </style>
 </head>
 <body>
-    <!-- WebGL2 GLSL Organic Ambient Aurora Canvas -->
     <canvas id="aurora-canvas"></canvas>
 
     <div class="fade-overlay" id="fadeOverlay"></div>
@@ -519,6 +510,11 @@
             <option value="harmonic-minor">3. Harmonic Minor</option>
             <option value="harmonic-major">4. Harmonic Major</option>
         </select>
+        <select id="sound-select" title="Rust Wasm DSP Sound">
+            <option value="0">Wasm: Rhodes EP</option>
+            <option value="1">Wasm: Aurora Pad</option>
+            <option value="2">Wasm: Crystal Pluck</option>
+        </select>
         <button id="enharmonic-toggle" class="toggle-enharmonic" style="display:none;">⇄ Switch ♯ / ♭</button>
     </div>
     
@@ -532,7 +528,6 @@
     <div class="section-title" id="chords-title" style="display:none;">Diatonic Chords</div>
     <div class="container-block" id="chord-area"></div>
 
-    <!-- Chord Progression Slots & Presets -->
     <div class="section-title" id="prog-title" style="display:none;">Chord Progression</div>
     <div class="progression-panel" id="prog-panel" style="display:none;">
         <div class="preset-row" id="preset-area"></div>
@@ -543,7 +538,16 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import initWasm, { render_stereo_audio } from './pkg/circle_synth_dsp.js';
+
+        let wasmReady = false;
+        initWasm().then(() => {
+            wasmReady = true;
+        }).catch((err) => {
+            console.warn("Wasm init fallback:", err);
+        });
+
         const chromatic = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
         const circleOfFifths = ["C", "G", "D", "A", "E", "B", "F#/Gb", "C#/Db", "G#/Ab", "D#/Eb", "A#/Bb", "F"];
 
@@ -581,7 +585,6 @@
             "harmonic-major": ["Harmonic Major", "Dorian ♭5", "Phrygian ♭4", "Lydian ♭3", "Mixolydian ♭2", "Lydian Augmented ♯2", "Locrian 𝄫7"]
         };
 
-        // 12 Chord Progression Presets across Pop, Jazz, and Modal styles (0-indexed scale degrees)
         const progressionPresets = [
             { name: "II – V – I – VI", degrees: [1, 4, 0, 5] },
             { name: "Royal Road (IV–V–III–VI)", degrees: [3, 4, 2, 5] },
@@ -597,7 +600,8 @@
             { name: "Cadence (VI–VII–I–I)", degrees: [5, 6, 0, 0] }
         ];
 
-        // Shared Web Audio Context & Analyser for GLSL Aurora Reactivity
+        const soundSelect = document.getElementById('sound-select');
+
         let audioCtx = null;
         let masterBus = null;
         let analyserNode = null;
@@ -607,7 +611,7 @@
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 masterBus = audioCtx.createGain();
-                masterBus.gain.setValueAtTime(0.85, audioCtx.currentTime);
+                masterBus.gain.setValueAtTime(0.9, audioCtx.currentTime);
 
                 analyserNode = audioCtx.createAnalyser();
                 analyserNode.fftSize = 256;
@@ -632,9 +636,6 @@
         let currentRotationIndex = 0;
         let activeTimers = [];
 
-        // GLSL Aurora Color History State:
-        // Starts with original Indigo (#1c264f) & Deep Purple (#1c153d),
-        // then shifts so each selection forms a gradient between [Previous Color] and [Current Color].
         const INIT_INDIGO = [0.125, 0.175, 0.380];
         const INIT_PURPLE = [0.135, 0.095, 0.300];
 
@@ -644,7 +645,7 @@
         let currentCurrRGB = [...INIT_PURPLE];
         let activeModalNote = null;
 
-        let targetScaleType = 0.0; // 0: Major, 1: Melodic Minor, 2: Harmonic Minor, 3: Harmonic Major
+        let targetScaleType = 0.0;
         let currentScaleType = 0.0;
 
         function hslToRgbNormalized(hDeg, sPct, lPct) {
@@ -664,7 +665,6 @@
             return [r + m, g + m, b + m];
         }
 
-        // Progression Builder State
         let currentDiatonicChords = [];
         let progressionSlots = [1, 4, 0, 5];
         let activeTargetSlot = 0;
@@ -729,90 +729,81 @@
             }, duration);
         }
 
-        function playNotes(chordNotes, durationSec = 1.8) {
+        function playStereoWasmBuffer(freqArray, durationSec, gainAmount = 0.65) {
             ensureAudioGraph();
-            const now = audioCtx.currentTime;
-            
+            const sampleRate = audioCtx.sampleRate;
+            const preset = parseInt(soundSelect.value, 10) || 0;
+            const frames = Math.max(1, Math.floor(sampleRate * durationSec));
+
+            const buffer = audioCtx.createBuffer(2, frames, sampleRate);
+            const chL = buffer.getChannelData(0);
+            const chR = buffer.getChannelData(1);
+
+            if (wasmReady) {
+                const interleaved = render_stereo_audio(
+                    new Float32Array(freqArray),
+                    sampleRate,
+                    durationSec,
+                    preset
+                );
+                for (let i = 0; i < frames; i++) {
+                    chL[i] = interleaved[i * 2];
+                    chR[i] = interleaved[i * 2 + 1];
+                }
+            } else {
+                for (let i = 0; i < frames; i++) {
+                    const t = i / sampleRate;
+                    const env = Math.min(1, t / 0.015) * Math.exp(-t * 1.8);
+                    let s = 0;
+                    freqArray.forEach((f) => {
+                        s += Math.sin(2 * Math.PI * f * t) / Math.max(1, freqArray.length);
+                    });
+                    chL[i] = s * env * 0.4;
+                    chR[i] = s * env * 0.4;
+                }
+            }
+
+            const src = audioCtx.createBufferSource();
+            src.buffer = buffer;
+
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(gainAmount, audioCtx.currentTime);
+
+            src.connect(gainNode);
+            gainNode.connect(masterBus);
+            src.start(audioCtx.currentTime);
+        }
+
+        function playNotes(chordNotes, durationSec = 1.8) {
             const cleanNotes = chordNotes.map(normalizeInternalNote);
             const rootFreq = noteFreqs[cleanNotes[0]];
 
             cleanNotes.forEach(n => triggerVisualPulse(n, Math.min(durationSec * 450, 750)));
 
-            const chordGain = audioCtx.createGain();
-            chordGain.gain.setValueAtTime(0.28, now);
-            chordGain.connect(masterBus);
-
-            cleanNotes.forEach((noteName, index) => {
+            const voicedFreqs = cleanNotes.map((noteName, index) => {
                 let freq = noteFreqs[noteName];
-                if (index === 0) freq /= 2; 
+                if (index === 0) freq /= 2;
                 if (index > 0 && freq < rootFreq) freq *= 2;
-                if (index === 3) freq *= 2; 
-
-                const detunes = [-5, 5];
-                detunes.forEach(detuneVal => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    
-                    osc.type = 'sawtooth'; 
-                    osc.frequency.setValueAtTime(freq, now);
-                    osc.detune.setValueAtTime(detuneVal, now);
-
-                    const filter = audioCtx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(1300, now);
-                    filter.Q.setValueAtTime(1, now);
-
-                    gain.gain.setValueAtTime(0, now);
-                    gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
-                    
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(chordGain);
-                    
-                    osc.start(now);
-                    osc.stop(now + durationSec);
-                });
+                if (index === 3) freq *= 2;
+                return freq;
             });
+
+            playStereoWasmBuffer(voicedFreqs, durationSec, 0.72);
         }
 
         function playSingleNote(noteName, index, isLast, referenceRoot) {
-            ensureAudioGraph();
-            const playTime = audioCtx.currentTime;
-            
             const cleanNote = normalizeInternalNote(noteName);
             const cleanRoot = normalizeInternalNote(referenceRoot);
-            
+
             triggerVisualPulse(cleanNote, isLast ? 450 : 220);
 
             let freq = noteFreqs[cleanNote];
-
             if (index > 0 && freq < noteFreqs[cleanRoot]) freq *= 2;
-            if (isLast) freq = noteFreqs[cleanRoot] * 2; 
+            if (isLast) freq = noteFreqs[cleanRoot] * 2;
 
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const filter = audioCtx.createBiquadFilter();
-
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, playTime);
-            
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(1500, playTime);
-
-            const duration = isLast ? 1.4 : 0.7;
-            const volume = isLast ? 0.11 : 0.085;
-
-            gain.gain.setValueAtTime(0, playTime);
-            gain.gain.linearRampToValueAtTime(volume, playTime + 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.001, playTime + duration);
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(masterBus);
-
-            osc.start(playTime);
-            osc.stop(playTime + duration);
+            const duration = isLast ? 1.35 : 0.65;
+            const gain = isLast ? 0.55 : 0.45;
+            playStereoWasmBuffer([freq], duration, gain);
         }
 
         function getChordQuality(root, third, fifth, seventh) {
@@ -1005,7 +996,6 @@
             }
         });
 
-        // Chord Progression Slots Logic
         const numerals = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
         function stopProgressionLoop() {
@@ -1261,8 +1251,6 @@
                 const wheelInfo = wheelAngles[cleanR];
                 if (deg === 0) {
                     rootHue = wheelInfo.hue;
-                    // Shift color history: previously active color becomes targetPrevRGB,
-                    // newly selected root color becomes targetCurrRGB.
                     if (activeModalNote !== cleanR) {
                         targetPrevRGB = [...targetCurrRGB];
                         targetCurrRGB = hslToRgbNormalized(rootHue, 82, 34);
@@ -1458,12 +1446,6 @@
 
         initProgressionPresets();
 
-        /* =====================================================================
-           WebGL2 GLSL Organic Ambient Aurora Renderer
-           - Gradient smoothly links [Previously Selected Color] -> [Current Color]
-           - Deep obsidian darkness (#080a0f) preserved across all scales
-           - Purely organic noise-driven motion (no geometric spirals or grids)
-           ===================================================================== */
         (function initGLSLAurora() {
             const canvas = document.getElementById('aurora-canvas');
             const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
@@ -1485,11 +1467,10 @@
                 uniform float u_highEnergy;
                 uniform vec3 u_prevColor;
                 uniform vec3 u_currColor;
-                uniform float u_scaleType; // 0: Major, 1: Melodic Minor, 2: Harmonic Minor, 3: Harmonic Major
+                uniform float u_scaleType;
 
                 out vec4 fragColor;
 
-                // Smooth organic value noise
                 float hash(vec2 p) {
                     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
                 }
@@ -1505,7 +1486,6 @@
                     );
                 }
 
-                // 3-octave organic fractal Brownian motion (fBM)
                 float fbm(vec2 p) {
                     float v = 0.0;
                     float a = 0.5;
@@ -1518,7 +1498,6 @@
                     return v;
                 }
 
-                // 0. Major Scale: Broad, calm atmospheric drift
                 vec2 fieldMajor(vec2 uv, float t) {
                     float n1 = fbm(uv * 2.1 + vec2(t * 0.18, -t * 0.14));
                     float n2 = fbm(uv * 2.3 + vec2(-t * 0.16, t * 0.19) + 4.2);
@@ -1527,7 +1506,6 @@
                     return vec2(g1, g2);
                 }
 
-                // 1. Melodic Minor: Organic vertical silk veil / soft drapery
                 vec2 fieldMelodic(vec2 uv, float t) {
                     float warp = fbm(vec2(uv.x * 2.5, uv.y * 1.4 - t * 0.25));
                     float veil1 = fbm(vec2(uv.x * 4.8 + warp * 1.6, uv.y * 0.9 - t * 0.22));
@@ -1537,7 +1515,6 @@
                     return vec2(g1, g2);
                 }
 
-                // 2. Harmonic Minor: Organic smoke / ink curl in water (non-geometric domain warping)
                 vec2 fieldHarmonicMinor(vec2 uv, float t) {
                     vec2 q = vec2(
                         fbm(uv * 2.4 + vec2(0.0, t * 0.2)),
@@ -1550,7 +1527,6 @@
                     return vec2(g1, g2);
                 }
 
-                // 3. Harmonic Major: Diffused mist bloom / cloud-break luminescence
                 vec2 fieldHarmonicMajor(vec2 uv, float t) {
                     float mist1 = fbm(uv * 3.4 + vec2(t * 0.22, t * 0.16));
                     float detail1 = fbm(uv * 6.2 - vec2(t * 0.28, -t * 0.2));
@@ -1583,20 +1559,15 @@
                     float g1 = field.x;
                     float g2 = field.y;
 
-                    // Deep obsidian base (#080a0f) preserved for high contrast across all scales
                     vec3 baseObsidian = vec3(0.031, 0.039, 0.059);
-
-                    // Diagonal 2-tone gradient bridging [Previously Selected Color] and [Current Color]
                     float diagGrad = smoothstep(0.12, 0.88, uv.x * 0.55 + (1.0 - uv.y) * 0.45);
                     vec3 gradBridge = mix(u_prevColor, u_currColor, diagGrad) * (0.26 + audioBoost * 0.16);
-
                     float breath = 1.0 + audioBoost * 0.45;
 
                     vec3 col = baseObsidian + gradBridge;
                     col += u_prevColor * g1 * breath * 0.85;
                     col += u_currColor * g2 * (0.95 + audioBoost * 0.42);
 
-                    // Gentle center darkening behind the wheel so all 12 notes remain sharp & legible
                     vec2 centered = (uv - 0.5) * vec2(u_resolution.x / u_resolution.y, 1.0);
                     float wheelDist = length(centered);
                     float centerContrast = mix(0.62, 1.0, smoothstep(0.16, 0.62, wheelDist));
@@ -1677,7 +1648,6 @@
                 smoothLow += (targetLow - smoothLow) * 0.1;
                 smoothHigh += (targetHigh - smoothHigh) * 0.12;
 
-                // Smooth RGB interpolation for both previous and current colors
                 for (let c = 0; c < 3; c++) {
                     currentPrevRGB[c] += (targetPrevRGB[c] - currentPrevRGB[c]) * 0.045;
                     currentCurrRGB[c] += (targetCurrRGB[c] - currentCurrRGB[c]) * 0.045;
@@ -1704,7 +1674,6 @@
             requestAnimationFrame(renderFrame);
         })();
 
-        /* Page Fade-In & Fade-Out Transition */
         window.addEventListener('DOMContentLoaded', () => {
             const overlay = document.getElementById('fadeOverlay');
             setTimeout(() => {
@@ -1712,14 +1681,14 @@
             }, 50);
         });
 
-        function navigateWithFade(url) {
+        window.navigateWithFade = function(url) {
             stopProgressionLoop();
             const overlay = document.getElementById('fadeOverlay');
             overlay.style.opacity = '1';
             setTimeout(() => {
                 window.location.href = url;
             }, 400);
-        }
+        };
     </script>
 </body>
 </html>

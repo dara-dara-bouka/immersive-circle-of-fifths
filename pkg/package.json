@@ -1,0 +1,15 @@
+{
+  "name": "circle-synth-dsp",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "circle_synth_dsp_bg.wasm",
+    "circle_synth_dsp.js",
+    "circle_synth_dsp.d.ts"
+  ],
+  "main": "circle_synth_dsp.js",
+  "types": "circle_synth_dsp.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
